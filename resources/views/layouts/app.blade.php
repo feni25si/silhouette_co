@@ -68,7 +68,7 @@
 
     @stack('styles')
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top border-bottom">
@@ -119,10 +119,12 @@
     </nav>
 
     <!-- Konten Halaman -->
+    <main class="flex-grow-1">
     @yield('content')
+    </main>
 
     <!-- Footer -->
-    <footer>
+    <footer class="mt-auto">
         <div class="container text-center">
             <h4 class="brand-name text-white">
                 Silhouette & Co.
