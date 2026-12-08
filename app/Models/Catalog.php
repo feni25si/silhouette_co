@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Models;
@@ -22,3 +21,4 @@ class Catalog extends Model
         'is_active' => 'boolean',
     ];
 }
+

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -5,6 +6,11 @@ use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ServiceController;
 use App\Http\Controllers\Customer\MeasurementController;
+use App\Http\Controllers\Admin\CatalogController;
+use App\Models\Catalog;
+use App\Http\Controllers\Customer\BookingController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController as LandingDashboardController;
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -24,14 +30,26 @@ Route::get('/customer/dashboard', [DashboardController::class, 'index'])
 Route::get('/customer/profile', [ProfileController::class, 'index'])
     ->name('customer.profile');
 
-// Layanan Customer
-Route::get('/layanan', [ServiceController::class, 'index'])
-    ->name('layanan.index');
+// Katalog untuk pelanggan
+Route::get('/katalog', function () {
+    $catalogs = Catalog::where('is_active', true)
+        ->latest()
+        ->get();
 
+    return view('catalog.index', compact('catalogs'));
+})->name('catalog.index');
 
-// Detail Produk
-Route::get('/layanan/{id}', [ServiceController::class, 'show'])
-    ->name('layanan.detail');
+// Detail katalog
+Route::get('/katalog/{catalog}', function (Catalog $catalog) {
+    abort_unless($catalog->is_active, 404);
+
+    return view('catalog.show', compact('catalog'));
+})->name('catalog.show');
+
+// Kelola katalog oleh Admin
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('catalogs', CatalogController::class);
+});
 
 // Data Ukuran Pelanggan
 Route::get('/customer/ukuran', [MeasurementController::class, 'index'])
@@ -40,14 +58,44 @@ Route::get('/customer/ukuran', [MeasurementController::class, 'index'])
 Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
     ->name('customer.ukuran.create');
 
-// Measurement profile list
-Route::get('/customer/ukuran', [MeasurementController::class, 'index'])
-    ->name('customer.ukuran.index');
-
-// Create measurement profile page
-Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
-    ->name('customer.ukuran.create');
-
-// Simpan measurement profile
 Route::post('/customer/ukuran', [MeasurementController::class, 'store'])
     ->name('customer.ukuran.store');
+
+// Booking Kunjungan
+Route::get('/booking', [BookingController::class, 'index'])
+    ->name('booking.index');
+
+// Cek ketersediaan sesi
+Route::get('/booking/availability', [BookingController::class, 'availability'])
+    ->name('booking.availability');
+
+// Simpan booking
+Route::post('/booking', [BookingController::class, 'store'])
+    ->name('booking.store');
+
+// Autentikasi Pelanggan
+Route::middleware('guest')->group(function () {
+
+    // Register
+    Route::get('/register', [AuthController::class, 'register'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'store'])
+        ->name('register.store');
+
+    // Login
+    Route::get('/login', [AuthController::class, 'login'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'authenticate'])
+        ->name('login.authenticate');
+});
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Landing Page untuk pengunjung
+Route::get('/dashboard', [LandingDashboardController::class, 'index'])
+    ->name('dashboard');

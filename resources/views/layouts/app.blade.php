@@ -10,6 +10,9 @@
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 
@@ -41,10 +44,36 @@
         .navbar .nav-link {
             color: var(--dark);
             margin: 0 8px;
+            transition: color .3s ease;
         }
 
         .navbar .nav-link:hover {
             color: var(--taupe);
+        }
+
+        /* Icon Navbar */
+        .navbar-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            font-size: 21px;
+            text-decoration: none;
+            border-radius: 50%;
+            transition: all .3s ease;
+        }
+
+        .navbar-icon:hover {
+            background: #eadbd5;
+            color: #86605b;
+            transform: translateY(-2px);
+        }
+
+        .navbar-icon:focus-visible {
+            outline: 2px solid var(--taupe);
+            outline-offset: 3px;
         }
 
         .btn-brand {
@@ -64,53 +93,114 @@
             color: white;
             padding: 30px 0;
         }
+
+        @media (max-width: 991px) {
+            .navbar-icons {
+                margin-top: 12px;
+                padding-top: 12px;
+                border-top: 1px solid #e8ddd7;
+            }
+        }
+
+            
+        /* Global Button Hover Animation */
+        .btn,
+        button {
+            transition: all 0.3s ease !important;
+        }
+
+        .btn:hover,
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 6px 15px rgba(57, 51, 47, 0.15);
+        }
+
+        .btn:active,
+        button:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: none;
+        }
+
     </style>
 
     @stack('styles')
 </head>
+
 <body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top border-bottom">
         <div class="container py-2">
 
-            <a class="navbar-brand brand-name" href="/">
+            <!-- Brand -->
+            <a class="navbar-brand brand-name" href="{{ route('home') }}">
                 Silhouette & Co.
             </a>
 
+            <!-- Toggle Mobile -->
             <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#navbarContent">
+                data-bs-target="#navbarContent"
+                aria-controls="navbarContent"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarContent">
+
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
+                    <!-- Home -->
                     <li class="nav-item">
-                        <a class="nav-link" href="/home">Home</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/layanan">Layanan</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('customer.ukuran.index') }}">Ukuran Saya</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/portfolio">Portfolio</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Artikel</a>
-                    </li>
-
-                    <li class="nav-item ms-lg-3">
-                        <a href="#" class="btn btn-brand">
-                            Pesan Sekarang
+                        <a class="nav-link" href="{{ route('home') }}">
+                            Home
                         </a>
+                    </li>
+
+                    <!-- Katalog -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('catalog.index') }}">
+                            Katalog
+                        </a>
+                    </li>
+
+                    <!-- Ukuran Saya -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('customer.ukuran.index') }}">
+                            Ukuran Saya
+                        </a>
+                    </li>
+
+                    <!-- Artikel -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Artikel
+                        </a>
+                    </li>
+
+                    <!-- Icon Keranjang dan Profile -->
+                    <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
+
+                        <!-- Keranjang -->
+                        <a href="#"
+                           class="navbar-icon"
+                           aria-label="Keranjang Belanja"
+                           title="Keranjang Belanja">
+
+                            <i class="bi bi-bag"></i>
+                        </a>
+
+                        <!-- Profile -->
+                        <a href="{{ route('customer.profile') }}"
+                           class="navbar-icon"
+                           aria-label="Profil Saya"
+                           title="Profil Saya">
+
+                            <i class="bi bi-person-circle"></i>
+                        </a>
+
                     </li>
 
                 </ul>
@@ -120,12 +210,13 @@
 
     <!-- Konten Halaman -->
     <main class="flex-grow-1">
-    @yield('content')
+        @yield('content')
     </main>
 
     <!-- Footer -->
     <footer class="mt-auto">
         <div class="container text-center">
+
             <h4 class="brand-name text-white">
                 Silhouette & Co.
             </h4>
@@ -137,11 +228,13 @@
             <small>
                 &copy; {{ date('Y') }} Silhouette & Co. All rights reserved.
             </small>
+
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     @stack('scripts')
+
 </body>
 </html>
