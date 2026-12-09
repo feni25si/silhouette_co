@@ -199,37 +199,40 @@
 
                         <hr class="my-4">
 
-                        <h3 class="booking-title mb-4">
-                            Your Information
-                        </h3>
+                        
+                        <div class="mb-4">
+                            <h3 class="booking-title mb-3">
+                                Informasi Pelanggan
+                            </h3>
 
-                        <div class="mb-3">
-                            <label class="form-label">Nama Lengkap</label>
-                            <input type="text" name="customer_name"
-                                class="form-control" value="{{ old('customer_name') }}"
-                                required maxlength="255">
-                        </div>
+                            <div class="p-3 p-md-4 rounded-3"
+                                style="background: #faf7f3; border: 1px solid #eadbd5;">
 
-                        <div class="mb-3">
-                            <label class="form-label">Nomor WhatsApp</label>
-                            <input type="tel" name="phone"
-                                class="form-control" value="{{ old('phone') }}"
-                                required maxlength="20">
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Nama Lengkap</label>
+                                    <p class="fw-semibold mb-0">
+                                        {{ auth()->user()->name }}
+                                    </p>
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Jenis Konsultasi</label>
-                            <select name="booking_type" class="form-select" required>
-                                <option value="">Pilih jenis konsultasi</option>
-                                <option value="custom_order"
-                                    {{ old('booking_type') == 'custom_order' ? 'selected' : '' }}>
-                                    Custom Order
-                                </option>
-                                <option value="bulk_order"
-                                    {{ old('booking_type') == 'bulk_order' ? 'selected' : '' }}>
-                                    Bulk Order
-                                </option>
-                            </select>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Email</label>
+                                    <p class="fw-semibold mb-0">
+                                        {{ auth()->user()->email }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label class="form-label text-muted">Nomor Telepon</label>
+                                    <p class="fw-semibold mb-0">
+                                        {{ auth()->user()->phone ?? 'Nomor telepon belum diisi' }}
+                                    </p>
+                                </div>
+
+                                <small class="text-muted d-block mt-3">
+                                    Informasi pelanggan diambil otomatis dari akun yang sedang login.
+                                </small>
+                            </div>
                         </div>
 
                         <div class="mb-4">

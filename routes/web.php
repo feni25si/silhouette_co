@@ -27,8 +27,13 @@ Route::get('/customer/dashboard', [DashboardController::class, 'index'])
     ->name('customer.dashboard');
 
 // Profile Customer
-Route::get('/customer/profile', [ProfileController::class, 'index'])
-    ->name('customer.profile');
+Route::middleware('auth')->group(function () {
+    Route::get('/customer/profile', [ProfileController::class, 'index'])
+        ->name('customer.profile');
+
+    Route::put('/customer/profile', [ProfileController::class, 'update'])
+        ->name('customer.profile.update');
+});
 
 // Katalog untuk pelanggan
 Route::get('/katalog', function () {
@@ -61,17 +66,21 @@ Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
 Route::post('/customer/ukuran', [MeasurementController::class, 'store'])
     ->name('customer.ukuran.store');
 
-// Booking Kunjungan
-Route::get('/booking', [BookingController::class, 'index'])
-    ->name('booking.index');
+// Booking Kunjungan (khusus pelanggan yang sudah login)
+Route::middleware('auth')->group(function () {
 
-// Cek ketersediaan sesi
-Route::get('/booking/availability', [BookingController::class, 'availability'])
-    ->name('booking.availability');
+    Route::get('/booking', [BookingController::class, 'index'])
+        ->name('booking.index');
 
-// Simpan booking
-Route::post('/booking', [BookingController::class, 'store'])
-    ->name('booking.store');
+    // Cek ketersediaan sesi
+    Route::get('/booking/availability', [BookingController::class, 'availability'])
+        ->name('booking.availability');
+
+    // Simpan booking
+    Route::post('/booking', [BookingController::class, 'store'])
+        ->name('booking.store');
+
+});
 
 // Autentikasi Pelanggan
 Route::middleware('guest')->group(function () {

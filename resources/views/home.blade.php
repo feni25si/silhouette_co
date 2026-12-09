@@ -23,8 +23,8 @@
             jahitan yang detail dan personal.
         </p>
 
-        <a href="/layanan" class="btn btn-brand">
-            Explore Our Services
+        <a href="/katalog" class="btn btn-brand">
+            Explore Our Collections
         </a>
 
     </div>

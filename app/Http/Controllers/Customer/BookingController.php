@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class BookingController extends Controller
 {
@@ -13,7 +15,7 @@ class BookingController extends Controller
         return view('booking.index');
     }
 
-    // Mengecek sesi yang sudah dipesan pada tanggal tertentu
+    // Mengecek sesi yang masih dipesan
     public function availability(Request $request)
     {
         $request->validate([
@@ -21,6 +23,7 @@ class BookingController extends Controller
         ]);
 
         $bookedSessions = Booking::where('booking_date', $request->date)
+            ->whereIn('status', ['pending', 'confirmed'])
             ->pluck('session');
 
         return response()->json([
@@ -32,23 +35,50 @@ class BookingController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
             'booking_type' => 'required|in:custom_order,bulk_order',
             'booking_date' => 'required|date_format:Y-m-d|after_or_equal:today',
             'session' => 'required|in:pagi,siang,sore',
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        // Mengambil data pelanggan dari akun yang sedang login
+        $user = $request->user();
+
+        // Pastikan pelanggan tidak memiliki booking aktif
+        $activeBooking = Booking::where('active_user_id', $user->id)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->exists();
+
+        if ($activeBooking) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'booking' => 'Kamu masih memiliki booking aktif. Selesaikan atau batalkan booking sebelumnya untuk membuat booking baru.',
+                ]);
+        }
+
+        // Membuat kunci slot dan pelanggan aktif
+        $slotKey = $validated['booking_date'] . '|' . $validated['session'];
+
         try {
-            Booking::create($validated);
+            Booking::create([
+                'user_id' => $user->id,
+                'customer_name' => $user->name,
+                'phone' => $user->phone,
+                'booking_type' => $validated['booking_type'],
+                'booking_date' => $validated['booking_date'],
+                'session' => $validated['session'],
+                'notes' => $validated['notes'] ?? null,
+                'status' => 'pending',
+                'active_slot_key' => $slotKey,
+                'active_user_id' => $user->id,
+            ]);
         } catch (QueryException $e) {
-            // Menangani jika sesi sudah dipesan pelanggan lain
             if (($e->errorInfo[1] ?? null) == 1062) {
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'session' => 'Maaf, sesi ini sudah dipesan. Silakan pilih sesi lain.',
+                        'booking' => 'Kamu masih memiliki booking aktif atau sesi tersebut sudah dipesan. Silakan pilih sesi lain.',
                     ]);
             }
 

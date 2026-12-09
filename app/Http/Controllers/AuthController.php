@@ -34,13 +34,9 @@ class AuthController extends Controller
             'password' => $validated['password'],
         ]);
 
-        Auth::login($user);
-
-        $request->session()->regenerate();
-
         return redirect()
-            ->route('home')
-            ->with('success', 'Akun berhasil dibuat. Selamat datang di Silhouette & Co.!');
+        ->route('login')
+        ->with('success', 'Pendaftaran berhasil! Silakan login menggunakan akun kamu.');
     }
 
     // Halaman Login
