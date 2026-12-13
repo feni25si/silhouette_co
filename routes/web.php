@@ -11,6 +11,8 @@ use App\Models\Catalog;
 use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController as LandingDashboardController;
+use App\Http\Controllers\ArtikelController;
+
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -108,3 +110,15 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Landing Page untuk pengunjung
 Route::get('/dashboard', [LandingDashboardController::class, 'index'])
     ->name('dashboard');
+
+//artikel
+Route::get('/artikel', function () {
+    return view('artikel.index');
+})->name('artikel.index');
+
+Route::get('/artikel', [ArtikelController::class, 'index'])
+    ->name('artikel.index');
+
+Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
+    ->name('artikel.show');
+

@@ -175,9 +175,9 @@
 
                     <!-- Artikel -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" href="{{ route('artikel.index')}}">
                             Artikel
-                        </a>
+                        </a> 
                     </li>
 
                     <!-- Icon Keranjang dan Profile -->
