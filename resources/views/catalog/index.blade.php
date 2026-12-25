@@ -1,6 +1,8 @@
 
 @extends('layouts.app')
 
+@section('title', 'Katalog | Silhouette & Co.')
+
 @section('content')
 
 <style>
@@ -64,6 +66,46 @@
         font-weight: 600;
     }
 
+    .old-price {
+        color: #999;
+        font-size: 13px;
+        text-decoration: line-through;
+        font-weight: normal;
+    }
+
+    .promo-label {
+        background: #a47770;
+        color: white;
+        font-size: 12px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-block;
+    }
+
+    .promo-section {
+        background: #f2e8e3;
+        padding: 55px 0;
+    }
+
+    .search-box {
+        background: white;
+        border: 1px solid #e4d5cf;
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #e1d2cc;
+        padding: 11px 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #a47770;
+        box-shadow: 0 0 0 .2rem rgba(164,119,112,.15);
+    }
+
     .btn-catalog {
         background: #a47770;
         color: white;
@@ -76,10 +118,19 @@
         background: #86605b;
         color: white;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(164,119,112,.25);
     }
 
-    /* Consultation Section */
+    .btn-outline-catalog {
+        border: 1px solid #a47770;
+        color: #86605b;
+        border-radius: 25px;
+    }
+
+    .btn-outline-catalog:hover {
+        background: #a47770;
+        color: white;
+    }
+
     .consultation-section {
         background: #faf7f3;
         padding-top: 65px;
@@ -105,42 +156,26 @@
         box-shadow: 0 12px 30px rgba(81,65,61,.12);
     }
 
-    /* WhatsApp Button */
     .btn-whatsapp {
         background: #25D366;
         color: white;
         border: 1px solid #25D366;
-        transition: all .3s ease;
     }
 
     .btn-whatsapp:hover {
         background: #1da851;
         color: white;
-        border-color: #1da851;
-        transform: translateY(-4px);
-        box-shadow: 0 7px 18px rgba(37,211,102,.3);
     }
 
-    /* Booking Button */
     .btn-booking {
         background: white;
         color: #51413d;
         border: 1px solid #a47770;
-        transition: all .3s ease;
     }
 
     .btn-booking:hover {
         background: #a47770;
         color: white;
-        border-color: #a47770;
-        transform: translateY(-4px);
-        box-shadow: 0 7px 18px rgba(164,119,112,.3);
-    }
-
-    /* Efek saat tombol diklik */
-    .btn-whatsapp:active,
-    .btn-booking:active {
-        transform: translateY(-1px) scale(.97);
     }
 
     @media (max-width: 576px) {
@@ -171,6 +206,82 @@
         </div>
     </section>
 
+    <!-- Promo Section -->
+    @if($promos->isNotEmpty())
+        <section class="promo-section">
+            <div class="container">
+
+                <div class="text-center mb-5">
+                    <span class="promo-label">Special Offers</span>
+                    <h2 class="catalog-title mt-3">Exclusive Promotions</h2>
+                    <p class="text-muted">
+                        Discover our special offers and enjoy something beautiful.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+
+                    @foreach($promos as $promo)
+
+                        <div class="col-lg-4 col-md-6">
+                            <div class="card catalog-card">
+
+                                @if($promo->image)
+                                    <img
+                                        src="{{ asset('storage/' . $promo->image) }}"
+                                        class="catalog-image"
+                                        alt="{{ $promo->name }}"
+                                    >
+                                @else
+                                    <div class="catalog-image d-flex align-items-center justify-content-center">
+                                        <span class="text-muted">No Image Available</span>
+                                    </div>
+                                @endif
+
+                                <div class="card-body p-4">
+
+                                    <span class="promo-label mb-3">
+                                        Special Promo
+                                    </span>
+
+                                    <p class="catalog-category mt-3 mb-2">
+                                        {{ $promo->category }}
+                                    </p>
+
+                                    <h5 class="catalog-title">
+                                        {{ $promo->name }}
+                                    </h5>
+
+                                    <p class="text-muted small">
+                                        {{ Str::limit($promo->description, 90) }}
+                                    </p>
+
+                                    <p class="catalog-price mb-1">
+                                        Rp {{ number_format((float) $promo->discount_price, 0, ',', '.') }}
+                                    </p>
+
+                                    <p class="old-price mb-3">
+                                        Rp {{ number_format((float) $promo->price, 0, ',', '.') }}
+                                    </p>
+
+                                    <a
+                                        href="{{ route('catalog.show', $promo->id) }}"
+                                        class="btn btn-catalog w-100"
+                                    >
+                                        Lihat Detail
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    @endforeach
+
+                </div>
+            </div>
+        </section>
+    @endif
+
     <!-- Daftar Katalog -->
     <section class="container py-5">
 
@@ -181,6 +292,67 @@
             </p>
         </div>
 
+        <!-- Pencarian dan Filter -->
+        <div class="search-box mb-5">
+
+            <form action="{{ route('catalog.index') }}" method="GET">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Cari Produk</label>
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Cari nama atau kategori produk..."
+                            value="{{ request('search') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Kategori</label>
+                        <select name="category" class="form-select">
+
+                            <option value="">Semua Kategori</option>
+
+                            @foreach($categories as $category)
+                                <option
+                                    value="{{ $category }}"
+                                    {{ request('category') == $category ? 'selected' : '' }}
+                                >
+                                    {{ $category }}
+                                </option>
+                            @endforeach
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-catalog">
+                            <i class="bi bi-search"></i> Cari
+                        </button>
+                    </div>
+
+                </div>
+
+                @if(request()->filled('search') || request()->filled('category'))
+                    <div class="mt-3">
+                        <a
+                            href="{{ route('catalog.index') }}"
+                            class="btn btn-sm btn-outline-catalog"
+                        >
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Hapus Filter
+                        </a>
+                    </div>
+                @endif
+
+            </form>
+
+        </div>
+
+        <!-- Daftar Produk -->
         <div class="row g-4">
 
             @forelse($catalogs as $catalog)
@@ -215,12 +387,14 @@
                                 {{ Str::limit($catalog->description, 90) }}
                             </p>
 
-                            <p class="catalog-price">
+                            <p class="catalog-price mb-3">
+
                                 @if($catalog->price !== null)
                                     Rp {{ number_format((float) $catalog->price, 0, ',', '.') }}
                                 @else
                                     Harga melalui konsultasi
                                 @endif
+
                             </p>
 
                             <a
@@ -238,10 +412,22 @@
             @empty
 
                 <div class="col-12 text-center py-5">
-                    <h5 class="catalog-title">Our collection is coming soon</h5>
+
+                    <h5 class="catalog-title">
+                        Produk Tidak Ditemukan
+                    </h5>
+
                     <p class="text-muted">
-                        Belum ada katalog yang tersedia saat ini.
+                        Belum ada produk yang sesuai dengan pencarianmu.
                     </p>
+
+                    <a
+                        href="{{ route('catalog.index') }}"
+                        class="btn btn-catalog mt-2"
+                    >
+                        Lihat Semua Produk
+                    </a>
+
                 </div>
 
             @endforelse
@@ -257,7 +443,6 @@
 
     <div class="container">
 
-        <!-- Judul dan Deskripsi -->
         <div class="text-center mb-5">
 
             <h2 class="catalog-title">
@@ -274,7 +459,6 @@
 
         </div>
 
-        <!-- Card Pilihan Konsultasi -->
         <div class="consultation-card p-4 p-md-5 text-center mx-auto rounded-4">
 
             <h4 class="catalog-title mb-4">
@@ -283,7 +467,6 @@
 
             <div class="d-flex flex-wrap justify-content-center gap-3">
 
-                <!-- WhatsApp -->
                 <a
                     href="https://wa.me/6283168248624?text=Halo%20Silhouette%20%26%20Co.%2C%20saya%20ingin%20konsultasi."
                     target="_blank"
@@ -294,7 +477,6 @@
                     WhatsApp
                 </a>
 
-                <!-- Booking Kunjungan -->
                 <a
                     href="{{ route('booking.index') }}"
                     class="btn btn-booking rounded-pill px-4 py-2"

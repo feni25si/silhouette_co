@@ -13,6 +13,21 @@ return new class extends Migration
     {
         Schema::create('catalog_measurements', function (Blueprint $table) {
             $table->id();
+
+            // Menghubungkan ukuran dengan produk katalog
+            $table->foreignId('catalog_id')
+                ->constrained('catalogs')
+                ->cascadeOnDelete();
+
+            // Informasi ukuran tubuh
+            $table->string('measurement_name');
+            $table->string('measurement_label');
+            $table->string('unit')->default('cm');
+
+            // Pengaturan ukuran
+            $table->boolean('is_required')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
+
             $table->timestamps();
         });
     }

@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,9 +5,9 @@ use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ServiceController;
 use App\Http\Controllers\Customer\MeasurementController;
-use App\Http\Controllers\Admin\CatalogController;
-use App\Models\Catalog;
 use App\Http\Controllers\Customer\BookingController;
+use App\Http\Controllers\Customer\CatalogController as CustomerCatalogController;
+use App\Http\Controllers\Admin\CatalogController as AdminCatalogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController as LandingDashboardController;
 use App\Http\Controllers\ArtikelController;
@@ -38,24 +37,16 @@ Route::middleware('auth')->group(function () {
 });
 
 // Katalog untuk pelanggan
-Route::get('/katalog', function () {
-    $catalogs = Catalog::where('is_active', true)
-        ->latest()
-        ->get();
+Route::get('/katalog', [CustomerCatalogController::class, 'index'])
+    ->name('catalog.index');
 
-    return view('catalog.index', compact('catalogs'));
-})->name('catalog.index');
-
-// Detail katalog
-Route::get('/katalog/{catalog}', function (Catalog $catalog) {
-    abort_unless($catalog->is_active, 404);
-
-    return view('catalog.show', compact('catalog'));
-})->name('catalog.show');
+// Detail katalog pelanggan
+Route::get('/katalog/{catalog}', [CustomerCatalogController::class, 'show'])
+    ->name('catalog.show');
 
 // Kelola katalog oleh Admin
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('catalogs', CatalogController::class);
+    Route::resource('catalogs', AdminCatalogController::class);
 });
 
 // Data Ukuran Pelanggan
@@ -68,33 +59,26 @@ Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
 Route::post('/customer/ukuran', [MeasurementController::class, 'store'])
     ->name('customer.ukuran.store');
 
-// Booking Kunjungan (khusus pelanggan yang sudah login)
+// Booking Kunjungan
 Route::middleware('auth')->group(function () {
-
     Route::get('/booking', [BookingController::class, 'index'])
         ->name('booking.index');
 
-    // Cek ketersediaan sesi
     Route::get('/booking/availability', [BookingController::class, 'availability'])
         ->name('booking.availability');
 
-    // Simpan booking
     Route::post('/booking', [BookingController::class, 'store'])
         ->name('booking.store');
-
 });
 
 // Autentikasi Pelanggan
 Route::middleware('guest')->group(function () {
-
-    // Register
     Route::get('/register', [AuthController::class, 'register'])
         ->name('register');
 
     Route::post('/register', [AuthController::class, 'store'])
         ->name('register.store');
 
-    // Login
     Route::get('/login', [AuthController::class, 'login'])
         ->name('login');
 
@@ -111,14 +95,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::get('/dashboard', [LandingDashboardController::class, 'index'])
     ->name('dashboard');
 
-//artikel
-Route::get('/artikel', function () {
-    return view('artikel.index');
-})->name('artikel.index');
-
+// Artikel
 Route::get('/artikel', [ArtikelController::class, 'index'])
     ->name('artikel.index');
 
 Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
     ->name('artikel.show');
-
