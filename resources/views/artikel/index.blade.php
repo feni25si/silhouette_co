@@ -1,6 +1,8 @@
 
 @extends('layouts.app')
 
+@section('title', 'Artikel | Silhouette & Co.')
+
 @section('content')
 
 <style>
@@ -10,7 +12,6 @@
         padding-bottom: 70px;
     }
 
-    /* HERO */
     .article-hero {
         padding: 45px 20px 48px;
         text-align: center;
@@ -30,7 +31,6 @@
         line-height: 1.8;
     }
 
-    /* SEARCH BAR */
     .article-search-wrapper {
         position: relative;
         max-width: 530px;
@@ -69,20 +69,6 @@
         pointer-events: none;
     }
 
-    .clear-search {
-        position: absolute;
-        right: 48px;
-        top: 50%;
-        transform: translateY(-50%);
-        border: none;
-        background: transparent;
-        color: #a58b82;
-        cursor: pointer;
-        display: none;
-        font-size: 18px;
-    }
-
-    /* ARTICLE LIST */
     .article-section {
         padding-top: 45px;
     }
@@ -154,10 +140,25 @@
         color: white;
     }
 
-    #noArticle {
-        display: none;
+    .article-empty {
         color: #887d76;
         padding: 45px 0;
+    }
+
+    .article-pagination nav {
+        display: flex;
+        justify-content: center;
+    }
+
+    .article-pagination .page-link {
+        color: #51443e;
+        border-color: #e5d8d0;
+    }
+
+    .article-pagination .active .page-link {
+        background: #b98e91;
+        border-color: #b98e91;
+        color: white;
     }
 
     @media (max-width: 576px) {
@@ -177,6 +178,7 @@
 
 <div class="article-page">
 
+    {{-- HERO --}}
     <section class="article-hero">
 
         <span class="article-category">
@@ -192,32 +194,32 @@
             dan berbagai informasi menarik seputar dunia menjahit.
         </p>
 
-        <div class="article-search-wrapper">
+        <form action="{{ route('artikel.index') }}" method="GET">
+            <div class="article-search-wrapper">
 
-            <input
-                type="text"
-                id="articleSearch"
-                placeholder="Cari artikel atau kategori..."
-                autocomplete="off"
-            >
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari artikel atau kategori..."
+                    autocomplete="off"
+                >
 
-            <button
-                type="button"
-                id="clearSearch"
-                class="clear-search"
-                aria-label="Hapus pencarian"
-            >
-                &times;
-            </button>
+                <button
+                    type="submit"
+                    class="btn position-absolute top-50 end-0 translate-middle-y me-2"
+                    style="color: #a58b82;"
+                    aria-label="Cari artikel"
+                >
+                    <i class="bi bi-search"></i>
+                </button>
 
-            <span class="search-icon">
-                <i class="bi bi-search"></i>
-            </span>
-
-        </div>
+            </div>
+        </form>
 
     </section>
 
+    {{-- ARTICLE LIST --}}
     <section class="container article-section">
 
         <div class="mb-4">
@@ -230,109 +232,99 @@
             </h3>
         </div>
 
-        <div class="row g-4" id="articleList">
+        @if ($articles->count() > 0)
 
-            @foreach ($articles as $slug => $article)
+            <div class="row g-4">
 
-                <div
-                    class="col-md-4 article-item"
-                    data-search="{{ strtolower($article['title'].' '.$article['category']) }}"
-                >
+                @foreach ($articles as $article)
 
-                    <div class="card article-card">
+                    <div class="col-md-4">
 
-                        <img
-                            src="{{ $article['image'] }}"
-                            alt="{{ $article['title'] }}"
-                        >
+                        <div class="card article-card">
 
-                        <div class="card-body">
+                            @if ($article->image)
+                                <img
+                                    src="{{ $article->image }}"
+                                    alt="{{ $article->title }}"
+                                >
+                            @else
+                                <div
+                                    class="d-flex align-items-center justify-content-center"
+                                    style="height: 230px; background: #eee5df; color: #887d76;"
+                                >
+                                    <i class="bi bi-image fs-1"></i>
+                                </div>
+                            @endif
 
-                            <span class="article-category">
-                                {{ $article['category'] }}
-                            </span>
+                            <div class="card-body">
 
-                            <h5>
-                                {{ $article['title'] }}
-                            </h5>
+                                <span class="article-category">
+                                    {{ $article->category }}
+                                </span>
 
-                            <p>
-                                {{ $article['date'] }}
-                            </p>
+                                <h5>
+                                    {{ $article->title }}
+                                </h5>
 
-                            <a
-                                href="{{ route('artikel.show', $slug) }}"
-                                class="article-link"
-                            >
-                                Baca Selengkapnya
-                            </a>
+                                <p>
+                                    {{ $article->published_at
+                                        ? $article->published_at->translatedFormat('d F Y')
+                                        : 'Belum ada tanggal publikasi' }}
+                                </p>
+
+                                <a
+                                    href="{{ route('artikel.show', $article->slug) }}"
+                                    class="article-link"
+                                >
+                                    Baca Selengkapnya
+                                </a>
+
+                            </div>
 
                         </div>
 
                     </div>
 
+                @endforeach
+
+            </div>
+
+            {{-- PAGINATION --}}
+            @if ($articles->hasPages())
+                <div class="article-pagination mt-5">
+                    {{ $articles->links() }}
                 </div>
+            @endif
 
-            @endforeach
+        @else
 
-        </div>
+            <div class="article-empty text-center">
 
-        <div id="noArticle" class="text-center">
-            <i class="bi bi-search fs-2"></i>
-            <p class="mt-3">
-                Artikel yang kamu cari tidak ditemukan.
-            </p>
-        </div>
+                <i class="bi bi-journal-text fs-1"></i>
+
+                <p class="mt-3">
+                    @if (request('search'))
+                        Artikel yang kamu cari tidak ditemukan.
+                    @else
+                        Belum ada artikel yang dipublikasikan.
+                    @endif
+                </p>
+
+                @if (request('search'))
+                    <a
+                        href="{{ route('artikel.index') }}"
+                        class="article-link"
+                    >
+                        Lihat Semua Artikel
+                    </a>
+                @endif
+
+            </div>
+
+        @endif
 
     </section>
 
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const searchInput = document.getElementById('articleSearch');
-    const clearButton = document.getElementById('clearSearch');
-    const articles = document.querySelectorAll('.article-item');
-    const noArticle = document.getElementById('noArticle');
-
-    function searchArticles() {
-
-        const keyword = searchInput.value.toLowerCase().trim();
-        let visibleCount = 0;
-
-        articles.forEach(function (article) {
-
-            const text = article.dataset.search || '';
-            const match = text.includes(keyword);
-
-            article.style.display = match ? '' : 'none';
-
-            if (match) {
-                visibleCount++;
-            }
-
-        });
-
-        clearButton.style.display = keyword ? 'block' : 'none';
-
-        noArticle.style.display =
-            visibleCount === 0 ? 'block' : 'none';
-    }
-
-    searchInput.addEventListener('input', searchArticles);
-
-    clearButton.addEventListener('click', function () {
-
-        searchInput.value = '';
-
-        searchArticles();
-
-        searchInput.focus();
-
-    });
-
-});
-</script>
 
 @endsection

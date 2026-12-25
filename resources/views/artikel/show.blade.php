@@ -1,6 +1,8 @@
 
 @extends('layouts.app')
 
+@section('title', $article->title . ' | Silhouette & Co.')
+
 @section('content')
 
 <style>
@@ -39,12 +41,7 @@
         color: #514943;
         text-align: justify;
         margin-top: 25px;
-    }
-
-    .article-content br {
-        display: block;
-        content: "";
-        margin-bottom: 18px;
+        white-space: normal;
     }
 
     .article-back {
@@ -79,35 +76,44 @@
     <div class="row justify-content-center">
         <div class="col-lg-9">
 
+            {{-- TOMBOL KEMBALI --}}
             <a href="{{ route('artikel.index') }}"
                class="btn btn-outline-dark article-back mb-4">
                 &larr; Kembali ke Artikel
             </a>
 
+            {{-- KATEGORI DAN TANGGAL --}}
             <div class="mb-3">
                 <span class="article-category">
-                    {{ $article['category'] }}
+                    {{ $article->category }}
                 </span>
 
                 <span class="text-muted mx-2">•</span>
 
                 <span class="text-muted">
-                    {{ $article['date'] }}
+                    {{ $article->published_at
+                        ? $article->published_at->translatedFormat('d F Y')
+                        : 'Tanggal belum tersedia' }}
                 </span>
             </div>
 
+            {{-- JUDUL --}}
             <h1>
-                {{ $article['title'] }}
+                {{ $article->title }}
             </h1>
 
-            <img
-                src="{{ $article['image'] }}"
-                alt="{{ $article['title'] }}"
-                class="article-image"
-            >
+            {{-- GAMBAR --}}
+            @if ($article->image)
+                <img
+                    src="{{ $article->image }}"
+                    alt="{{ $article->title }}"
+                    class="article-image"
+                >
+            @endif
 
+            {{-- ISI ARTIKEL --}}
             <div class="article-content">
-                {!! nl2br(e($article['content'])) !!}
+                {!! nl2br(e($article->content)) !!}
             </div>
 
         </div>

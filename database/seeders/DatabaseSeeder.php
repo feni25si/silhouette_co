@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         // Data katalog contoh Silhouette & Co.
         $this->call([
             CatalogSeeder::class,
+            ArtikelSeeder::class,
         ]);
     }
 }

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -51,7 +50,6 @@
             color: var(--taupe);
         }
 
-        /* Icon Navbar */
         .navbar-icon {
             width: 42px;
             height: 42px;
@@ -74,6 +72,46 @@
         .navbar-icon:focus-visible {
             outline: 2px solid var(--taupe);
             outline-offset: 3px;
+        }
+
+        /* Navbar halaman aktif */
+        .navbar .nav-link.active {
+            color: #9b8178 !important;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .navbar .nav-link.active::after {
+            content: "";
+            position: absolute;
+            bottom: 2px;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: #d9b9b3;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 991px) {
+            .navbar .nav-link.active::after {
+                left: 8px;
+                right: auto;
+                width: 35px;
+            }
+        }
+
+        .btn-outline-login {
+            background: transparent;
+            color: var(--dark);
+            border: 1px solid var(--taupe);
+            padding: 11px 28px;
+            border-radius: 6px;
+        }
+
+        .btn-outline-login:hover {
+            background: var(--taupe);
+            color: white;
+            border-color: var(--taupe);
         }
 
         .btn-brand {
@@ -102,8 +140,6 @@
             }
         }
 
-            
-        /* Global Button Hover Animation */
         .btn,
         button {
             transition: all 0.3s ease !important;
@@ -120,7 +156,6 @@
             transform: translateY(0) scale(0.97);
             box-shadow: none;
         }
-
     </style>
 
     @stack('styles')
@@ -133,7 +168,8 @@
         <div class="container py-2">
 
             <!-- Brand -->
-            <a class="navbar-brand brand-name" href="{{ route('home') }}">
+            <a class="navbar-brand brand-name"
+               href="{{ auth()->check() ? route('home') : route('dashboard') }}">
                 Silhouette & Co.
             </a>
 
@@ -154,54 +190,77 @@
 
                     <!-- Home -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}">
+                        <a class="nav-link {{ request()->routeIs('home', 'dashboard') ? 'active' : '' }}"
+                        href="{{ auth()->check() ? route('home') : route('dashboard') }}">
                             Home
                         </a>
                     </li>
 
                     <!-- Katalog -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('catalog.index') }}">
+                        <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}"
+                        href="{{ route('catalog.index') }}">
                             Katalog
                         </a>
                     </li>
 
-                    <!-- Ukuran Saya -->
+                    <!-- Menu khusus Customer -->
+                    @auth
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('customer.ukuran.index') }}">
+                        <a class="nav-link {{ request()->routeIs('customer.ukuran.*') ? 'active' : '' }}"
+                        href="{{ route('customer.ukuran.index') }}">
                             Ukuran Saya
                         </a>
                     </li>
+                    @endauth
 
                     <!-- Artikel -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('artikel.index')}}">
+                        <a class="nav-link {{ request()->routeIs('artikel.*') ? 'active' : '' }}"
+                        href="{{ route('artikel.index') }}">
                             Artikel
-                        </a> 
+                        </a>
                     </li>
 
-                    <!-- Icon Keranjang dan Profile -->
-                    <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
+                    <!-- Menu Guest -->
+                    @guest
+                        <li class="nav-item ms-lg-3">
+                            <a href="{{ route('login') }}"
+                            class="btn btn-outline-login">
+                                Login
+                            </a>
+                        </li>
 
-                        <!-- Keranjang -->
-                        <a href="#"
-                           class="navbar-icon"
-                           aria-label="Keranjang Belanja"
-                           title="Keranjang Belanja">
+                        <li class="nav-item ms-lg-2">
+                            <a href="{{ route('register') }}"
+                            class="btn btn-brand">
+                                Daftar
+                            </a>
+                        </li>
+                    @endguest
 
-                            <i class="bi bi-bag"></i>
-                        </a>
+                    <!-- Menu Customer -->
+                    @auth
+                        <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
 
-                        <!-- Profile -->
-                        <a href="{{ route('customer.profile') }}"
-                           class="navbar-icon"
-                           aria-label="Profil Saya"
-                           title="Profil Saya">
+                            <!-- Keranjang -->
+                            <a href="#"
+                               class="navbar-icon"
+                               aria-label="Keranjang Belanja"
+                               title="Keranjang Belanja">
+                                <i class="bi bi-bag"></i>
+                            </a>
 
-                            <i class="bi bi-person-circle"></i>
-                        </a>
+                            <!-- Profile -->
+                            <a href="{{ route('customer.profile') }}"
+                               class="navbar-icon"
+                               aria-label="Profil Saya"
+                               title="Profil Saya">
+                                <i class="bi bi-person-circle"></i>
+                            </a>
 
-                    </li>
+                        </li>
+                    @endauth
 
                 </ul>
             </div>

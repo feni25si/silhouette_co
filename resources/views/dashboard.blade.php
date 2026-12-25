@@ -1,266 +1,315 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome | Silhouette & Co.</title>
+@extends('layouts.app')
 
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+@section('title', 'Home | Silhouette & Co.')
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+@section('content')
 
-    <style>
-        :root {
-            --cream: #faf7f2;
-            --pink: #d9b9b3;
-            --taupe: #9b877d;
-            --dark: #39332f;
+<style>
+    .guest-hero {
+        min-height: 580px;
+        display: flex;
+        align-items: center;
+        background:
+            linear-gradient(
+                90deg,
+                rgba(250, 247, 242, 0.96) 0%,
+                rgba(250, 247, 242, 0.82) 48%,
+                rgba(250, 247, 242, 0.25) 100%
+            ),
+            url('{{ asset('img/dashboard/bgg.jpg') }}');
+        background-size: cover;
+        background-position: center;
+    }
+
+    .guest-hero .welcome-text {
+        color: #9b877d;
+        letter-spacing: 3px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .guest-hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(42px, 6vw, 68px);
+        line-height: 1.2;
+        color: #39332f;
+    }
+
+    .guest-hero p {
+        color: #716760;
+        font-size: 16px;
+        line-height: 1.9;
+        max-width: 550px;
+    }
+
+    .guest-section {
+        padding: 75px 0;
+    }
+
+    .section-heading {
+        font-family: 'Playfair Display', serif;
+        color: #39332f;
+    }
+
+    .section-subtitle {
+        color: #9b877d;
+        letter-spacing: 2px;
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .catalog-card {
+        background: #fff;
+        border: none;
+        border-radius: 14px;
+        overflow: hidden;
+        height: 100%;
+        transition: .3s ease;
+    }
+
+    .catalog-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(57, 51, 47, .10);
+    }
+
+    .catalog-image {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        background: #eee5df;
+    }
+
+    .catalog-placeholder {
+        height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eee5df;
+        color: #9b877d;
+        font-size: 45px;
+    }
+
+    .catalog-name {
+        font-family: 'Playfair Display', serif;
+        color: #39332f;
+        font-size: 21px;
+    }
+
+    .catalog-price {
+        color: #9b8178;
+        font-weight: 600;
+    }
+
+    .guest-description {
+        color: #716760;
+        line-height: 1.9;
+    }
+
+    @media (max-width: 768px) {
+        .guest-hero {
+            min-height: 520px;
+            background-position: 60% center;
         }
 
-        body {
-            margin: 0;
-            font-family: 'DM Sans', sans-serif;
-            background: var(--cream);
-            color: var(--dark);
+        .guest-hero h1 {
+            font-size: 42px;
         }
 
-        .navbar {
-            background: var(--cream);
+        .catalog-image,
+        .catalog-placeholder {
+            height: 240px;
         }
+    }
+</style>
 
-        .brand {
-            font-family: 'Playfair Display', serif;
-            font-size: 27px;
-            font-weight: 600;
-            color: var(--dark);
-        }
+<!-- HERO -->
+<section class="guest-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-7">
 
-        .hero {
-            min-height: 82vh;
-            display: flex;
-            align-items: center;
-            padding: 70px 0;
+                <p class="welcome-text text-uppercase mb-3">
+                    Welcome to Silhouette & Co.
+                </p>
 
-            background-image:
-                linear-gradient(
-                    to right,
-                    rgba(250, 247, 242, 0.92),
-                    rgba(250, 247, 242, 0.35)
-                ),
-                url("{{ asset('img/dashboard/bgg.jpg') }}");
+                <h1 class="mb-4">
+                    Your Style,<br>
+                    Our Craftsmanship.
+                </h1>
 
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
+                <p class="mb-4">
+                    Wujudkan pakaian impianmu dengan sentuhan
+                    jahitan yang detail dan personal. Temukan
+                    gaya yang sesuai dengan kepribadianmu
+                    bersama Silhouette & Co.
+                </p>
 
-        .hero h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(42px, 6vw, 68px);
-            line-height: 1.2;
-        }
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ route('catalog.index') }}"
+                       class="btn btn-brand">
+                        Explore Our Collections
+                    </a>
 
-        .hero p {
-            color: #756b65;
-            font-size: 16px;
-            line-height: 1.9;
-            max-width: 500px;
-        }
-
-        /* Button Style */
-        .btn-brand,
-        .btn-outline-brand {
-            padding: 13px 30px;
-            border-radius: 6px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        /* Tombol Utama */
-        .btn-brand {
-            background: var(--pink);
-            color: var(--dark);
-            border: none;
-        }
-
-        .btn-brand:hover {
-            background: var(--taupe);
-            color: white;
-            transform: translateY(-4px) scale(1.03);
-            box-shadow: 0 8px 18px rgba(57, 51, 47, 0.18);
-        }
-
-        /* Tombol Outline */
-        .btn-outline-brand {
-            border: 1px solid var(--taupe);
-            color: var(--dark);
-            background: transparent;
-        }
-
-        .btn-outline-brand:hover {
-            background: var(--taupe);
-            color: white;
-            transform: translateY(-4px) scale(1.03);
-            box-shadow: 0 8px 18px rgba(57, 51, 47, 0.18);
-        }
-
-        /* Efek Klik */
-        .btn-brand:active,
-        .btn-outline-brand:active {
-            transform: translateY(0) scale(0.97);
-            box-shadow: none;
-        }
-
-        /* Efek Keyboard Focus */
-        .btn-brand:focus-visible,
-        .btn-outline-brand:focus-visible {
-            outline: 2px solid var(--taupe);
-            outline-offset: 3px;
-        }
-
-        .hero-image {
-            width: 100%;
-            height: 480px;
-            object-fit: cover;
-            border-radius: 180px 180px 12px 12px;
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
-        }
-
-        .hero-image:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 25px rgba(57, 51, 47, 0.12);
-        }
-
-        footer {
-            background: var(--dark);
-            color: white;
-            padding: 25px 0;
-            text-align: center;
-        }
-
-        @media (max-width: 768px) {
-            .hero {
-                text-align: center;
-            }
-
-            .hero p {
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            .hero-image {
-                height: 350px;
-                margin-top: 35px;
-            }
-        }
-
-        /* Mengurangi animasi jika pengguna memilih reduced motion */
-        @media (prefers-reduced-motion: reduce) {
-            .btn-brand,
-            .btn-outline-brand,
-            .hero-image {
-                transition: none;
-            }
-
-            .btn-brand:hover,
-            .btn-outline-brand:hover,
-            .hero-image:hover {
-                transform: none;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg border-bottom">
-        <div class="container py-3">
-
-            <a href="{{ route('dashboard') }}" class="navbar-brand brand">
-                Silhouette & Co.
-            </a>
-
-            <div class="ms-auto d-flex gap-2">
-                <a href="{{ route('login') }}"
-                   class="btn btn-outline-brand">
-                    Login
-                </a>
-
-                <a href="{{ route('register') }}"
-                   class="btn btn-brand">
-                    Daftar
-                </a>
-            </div>
-
-        </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="hero">
-        <div class="container">
-            <div class="row align-items-center">
-
-                <div class="col-lg-7">
-
-                    <span class="text-uppercase small"
-                        style="letter-spacing: 3px; color: #9b877d;">
-                        Welcome to Silhouette & Co.
-                    </span>
-
-                    <h1 class="mt-3 mb-4">
-                        Crafted with care,<br>
-                        made for you.
-                    </h1>
-
-                    <p class="mb-4">
-                        Temukan keindahan busana yang dibuat dengan penuh
-                        perhatian terhadap detail. Kami hadir untuk membantu
-                        mewujudkan pakaian yang sesuai dengan gaya dan
-                        kepribadianmu.
-                    </p>
-
-                    <div class="d-flex flex-wrap gap-3">
-
-                        <a href="{{ route('register') }}"
-                        class="btn btn-brand">
-                            Mulai Sekarang
-                        </a>
-
-                        <a href="{{ route('login') }}"
-                        class="btn btn-outline-brand">
-                            Sudah Punya Akun?
-                        </a>
-
-                    </div>
-
+                    <a href="{{ route('register') }}"
+                       class="btn btn-outline-dark px-4 py-2">
+                        Mulai Sekarang
+                    </a>
                 </div>
 
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
+<!-- KATALOG -->
+<section class="guest-section">
+    <div class="container">
 
-            <h4 class="brand text-white mb-2">
-                Silhouette & Co.
-            </h4>
-
-            <p class="mb-1">
-                Crafted with care, made for you.
+        <div class="text-center mb-5">
+            <p class="section-subtitle mb-2">
+                Our Collections
             </p>
 
-            <small>
-                &copy; {{ date('Y') }} Silhouette & Co. All rights reserved.
-            </small>
+            <h2 class="section-heading display-5 mb-3">
+                Discover Our Collections
+            </h2>
+
+            <p class="guest-description">
+                Temukan berbagai koleksi pakaian dengan desain
+                dan jahitan yang dibuat dengan penuh perhatian.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            @forelse ($catalogs as $catalog)
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="card catalog-card">
+
+                        @if ($catalog->image)
+                            <img
+                                src="{{ asset('storage/' . $catalog->image) }}"
+                                alt="{{ $catalog->name }}"
+                                class="catalog-image"
+                            >
+                        @else
+                            <div class="catalog-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        @endif
+
+                        <div class="card-body p-4">
+
+                            <p class="small text-uppercase mb-2"
+                               style="color: #9b877d; letter-spacing: 1px;">
+                                {{ $catalog->category }}
+                            </p>
+
+                            <h5 class="catalog-name mb-2">
+                                {{ $catalog->name }}
+                            </h5>
+
+                            <p class="guest-description small mb-3">
+                                {{ \Illuminate\Support\Str::limit($catalog->description, 90) }}
+                            </p>
+
+                            <p class="catalog-price mb-3">
+                                @if ($catalog->price !== null)
+                                    Rp {{ number_format((float) $catalog->price, 0, ',', '.') }}
+                                @else
+                                    Hubungi kami
+                                @endif
+                            </p>
+
+                            <a href="{{ route('catalog.show', $catalog->id) }}"
+                               class="btn btn-outline-dark w-100">
+                                Lihat Detail
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            @empty
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-bag-x fs-1"
+                       style="color: #9b877d;"></i>
+
+                    <h5 class="mt-3">
+                        Belum Ada Koleksi
+                    </h5>
+
+                    <p class="guest-description">
+                        Koleksi kami akan segera hadir.
+                    </p>
+                </div>
+            @endforelse
 
         </div>
-    </footer>
 
-</body>
-</html>
+        @if ($catalogs->isNotEmpty())
+            <div class="text-center mt-5">
+                <a href="{{ route('catalog.index') }}"
+                   class="btn btn-brand px-4">
+                    Lihat Semua Koleksi
+                </a>
+            </div>
+        @endif
+
+    </div>
+</section>
+
+<!-- TENTANG KAMI -->
+<section class="guest-section" style="background: #eee5df;">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+
+                <p class="section-subtitle mb-2">
+                    About Us
+                </p>
+
+                <h2 class="section-heading display-5 mb-4">
+                    Crafted with Care, Made for You.
+                </h2>
+
+                <p class="guest-description">
+                    Silhouette & Co. hadir untuk membantu mewujudkan
+                    pakaian yang sesuai dengan gaya, kebutuhan, dan
+                    ukuran personal. Kami percaya bahwa setiap detail
+                    jahitan memiliki cerita dan keistimewaannya sendiri.
+                </p>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BOOKING -->
+<section class="guest-section">
+    <div class="container text-center">
+
+        <p class="section-subtitle mb-2">
+            Personal Experience
+        </p>
+
+        <h2 class="section-heading display-5 mb-3">
+            Let's Create Something Beautiful.
+        </h2>
+
+        <p class="guest-description mb-4">
+            Ingin berkonsultasi dan merencanakan pakaian impianmu?
+            Login terlebih dahulu untuk melakukan booking kunjungan.
+        </p>
+
+        <a href="{{ route('booking.index') }}"
+           class="btn btn-brand">
+            Booking Kunjungan
+        </a>
+
+    </div>
+</section>
+
+@endsection
