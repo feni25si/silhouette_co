@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CatalogController as AdminCatalogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController as LandingDashboardController;
 use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\Customer\CartController;
 
 
 // Halaman bawaan Laravel
@@ -106,3 +107,9 @@ Route::get('/artikel', [ArtikelController::class, 'index'])
 
 Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
     ->name('artikel.show');
+
+// Keranjang Belanja
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+Route::put('/keranjang/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');

@@ -244,10 +244,10 @@
                         <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
 
                             <!-- Keranjang -->
-                            <a href="#"
-                               class="navbar-icon"
-                               aria-label="Keranjang Belanja"
-                               title="Keranjang Belanja">
+                            <a href="{{ route('cart.index') }}"
+                            class="navbar-icon"
+                            aria-label="Keranjang Belanja"
+                            title="Keranjang Belanja">
                                 <i class="bi bi-bag"></i>
                             </a>
 
