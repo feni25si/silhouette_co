@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-     // Halaman Register
+    // Halaman Register
     public function register()
     {
         return view('auth.register');
@@ -26,7 +25,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
@@ -35,8 +34,8 @@ class AuthController extends Controller
         ]);
 
         return redirect()
-        ->route('login')
-        ->with('success', 'Pendaftaran berhasil! Silakan login menggunakan akun kamu.');
+            ->route('login')
+            ->with('success', 'Pendaftaran berhasil! Silakan login menggunakan akun kamu.');
     }
 
     // Halaman Login
@@ -66,6 +65,33 @@ class AuthController extends Controller
                 'email' => 'Email atau password yang kamu masukkan salah.',
             ])
             ->onlyInput('email');
+    }
+
+    // Halaman Reset Password
+    public function resetPasswordForm()
+    {
+        return view('auth.reset-password');
+    }
+
+    // Proses Reset Password
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'email.exists' => 'Email tersebut belum terdaftar.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
+
+        $user->password = $validated['password'];
+        $user->save();
+
+        return redirect()
+            ->route('login')
+            ->with('success', 'Password berhasil diperbarui! Silakan login dengan password baru.');
     }
 
     // Logout

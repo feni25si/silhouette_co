@@ -80,6 +80,18 @@
             text-decoration: underline;
         }
 
+        .forgot-link {
+            color: #9b7770;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+            color: #80645e;
+        }
+
         @media (max-width: 576px) {
             .login-card {
                 padding: 30px 22px;
@@ -136,7 +148,7 @@
                 >
             </div>
 
-            <div class="mb-4">
+            <div class="mb-2">
                 <label class="form-label">Password</label>
 
                 <input
@@ -146,6 +158,10 @@
                     placeholder="Masukkan password"
                     required
                 >
+            </div>
+
+            <div class="text-end mb-4">
+                <a href="{{ route('password.reset') }}" class="forgot-link">Lupa Password?</a>
             </div>
 
             <button type="submit" class="btn btn-login w-100">
@@ -163,7 +179,9 @@
         </div>
 
         <div class="text-center mt-3">
-            <a href="{{ route('dashboard') }}" class="text-muted small text-decoration-none">← Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="text-muted small text-decoration-none">
+                ← Back to Dashboard
+            </a>
         </div>
 
     </div>
@@ -171,4 +189,3 @@
 
 </body>
 </html>
-
