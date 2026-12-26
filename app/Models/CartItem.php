@@ -12,6 +12,7 @@ class CartItem extends Model
         'catalog_id',
         'catalog_color_id',
         'catalog_size_chart_id',
+        'custom_measurements',
         'quantity',
         'price',
     ];
@@ -19,6 +20,7 @@ class CartItem extends Model
     protected $casts = [
         'quantity' => 'integer',
         'price' => 'decimal:2',
+        'custom_measurements' => 'array',
     ];
 
     // Item dimiliki oleh satu keranjang
@@ -45,3 +47,4 @@ class CartItem extends Model
         return $this->belongsTo(CatalogSizeChart::class, 'catalog_size_chart_id');
     }
 }
+

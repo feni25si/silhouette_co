@@ -17,7 +17,7 @@
         ? $catalog->discount_price
         : $catalog->price;
 
-    $isCustom = strtolower($catalog->service_type ?? '') === 'custom';
+    $isReadyDesign = $catalog->service_type === 'ready_design';
 @endphp
 
 <style>
@@ -131,6 +131,34 @@
         outline: none;
     }
 
+    .size-option {
+        border: 1px solid #ded1c9;
+        border-radius: 9px;
+        padding: 14px;
+        background: #fff;
+        margin-bottom: 12px;
+        cursor: pointer;
+        display: block;
+    }
+
+    .size-option:has(input:checked) {
+        border-color: #b99b90;
+        background: #f8efec;
+    }
+
+    .size-option input {
+        accent-color: #9b8178;
+        margin-right: 8px;
+    }
+
+    .measurement-panel {
+        background: #fff;
+        border: 1px solid #e9ded7;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 15px;
+    }
+
     .btn-add-cart {
         background: #d9b9b3;
         color: #39332f;
@@ -220,7 +248,6 @@
                 {{-- Harga --}}
                 @if($displayPrice !== null)
                     <div class="mb-3">
-
                         <span class="detail-price">
                             Rp{{ number_format((float) $displayPrice, 0, ',', '.') }}
                         </span>
@@ -230,12 +257,9 @@
                                 Rp{{ number_format((float) $catalog->price, 0, ',', '.') }}
                             </span>
                         @endif
-
                     </div>
                 @else
-                    <p class="text-muted">
-                        Harga dapat dikonfirmasi melalui konsultasi.
-                    </p>
+                    <p class="text-muted">Harga produk belum tersedia.</p>
                 @endif
 
                 {{-- Deskripsi --}}
@@ -267,79 +291,92 @@
 
                 </div>
 
-                {{-- Produk Custom --}}
-                @if($isCustom)
-
-                    <div class="detail-note mb-3">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Produk custom memerlukan konsultasi terlebih dahulu.
-                        Silakan hubungi kami untuk membahas desain, bahan,
-                        ukuran, dan harga.
-                    </div>
-
-                    <a href="{{ route('booking.index') }}"
-                       class="btn-add-cart d-block text-center text-decoration-none">
-                        Konsultasi Jahit
-                    </a>
-
-                {{-- Produk Katalog Biasa --}}
-                @else
+                {{-- Produk Ready Design --}}
+                @if($isReadyDesign)
 
                     @if($displayPrice !== null)
 
                         @auth
 
-                            <form action="{{ route('cart.store') }}" method="POST">
+                            <form action="{{ route('cart.store') }}" method="POST" id="addCartForm">
                                 @csrf
 
-                                <input type="hidden"
-                                       name="catalog_id"
-                                       value="{{ $catalog->id }}">
+                                <input type="hidden" name="catalog_id" value="{{ $catalog->id }}">
 
                                 {{-- Pilihan Warna --}}
                                 @if($catalog->colors->isNotEmpty())
                                     <div class="mb-4">
+                                        <label class="detail-label">Pilih Warna</label>
 
-                                        <label class="detail-label">
-                                            Pilih Warna
-                                        </label>
-
-                                        <select name="catalog_color_id"
-                                                class="detail-select"
-                                                required>
+                                        <select name="catalog_color_id" class="detail-select" required>
                                             <option value="">-- Pilih Warna --</option>
 
                                             @foreach($catalog->colors as $color)
-                                                <option value="{{ $color->id }}"
+                                                <option
+                                                    value="{{ $color->id }}"
                                                     {{ old('catalog_color_id') == $color->id ? 'selected' : '' }}>
                                                     {{ $color->color_name }}
                                                 </option>
                                             @endforeach
-
                                         </select>
 
                                         @error('catalog_color_id')
                                             <div class="detail-error">{{ $message }}</div>
                                         @enderror
-
                                     </div>
                                 @endif
 
-                                {{-- Pilihan Ukuran --}}
-                                @if($catalog->sizeCharts->isNotEmpty())
-                                    <div class="mb-4">
+                                {{-- Pilihan Jenis Ukuran --}}
+                                <div class="mb-4">
+                                    <label class="detail-label">Pilih Jenis Ukuran</label>
 
-                                        <label class="detail-label">
-                                            Pilih Ukuran
+                                    <label class="size-option">
+                                        <input
+                                            type="radio"
+                                            name="size_type"
+                                            value="standard"
+                                            {{ old('size_type', 'standard') === 'standard' ? 'checked' : '' }}
+                                            required>
+                                        <strong>Ukuran Standar</strong>
+                                        <div class="small text-muted ms-4">
+                                            Pilih ukuran XS sampai XXL.
+                                        </div>
+                                    </label>
+
+                                    @if($catalog->measurements->isNotEmpty())
+                                        <label class="size-option">
+                                            <input
+                                                type="radio"
+                                                name="size_type"
+                                                value="custom"
+                                                {{ old('size_type') === 'custom' ? 'checked' : '' }}>
+                                            <strong>Ukuran Sendiri</strong>
+                                            <div class="small text-muted ms-4">
+                                                Masukkan ukuran tubuh sendiri dalam cm.
+                                            </div>
                                         </label>
+                                    @endif
 
-                                        <select name="catalog_size_chart_id"
-                                                class="detail-select"
-                                                required>
+                                    @error('size_type')
+                                        <div class="detail-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- Ukuran Standar --}}
+                                <div id="standardSizePanel" class="measurement-panel mb-4">
+                                    <label class="detail-label">Pilih Ukuran Standar</label>
+
+                                    @if($catalog->sizeCharts->isNotEmpty())
+                                        <select
+                                            name="catalog_size_chart_id"
+                                            id="standardSizeSelect"
+                                            class="detail-select">
+
                                             <option value="">-- Pilih Ukuran --</option>
 
                                             @foreach($catalog->sizeCharts as $size)
-                                                <option value="{{ $size->id }}"
+                                                <option
+                                                    value="{{ $size->id }}"
                                                     {{ old('catalog_size_chart_id') == $size->id ? 'selected' : '' }}>
                                                     {{ $size->size_label }}
                                                 </option>
@@ -347,32 +384,113 @@
 
                                         </select>
 
-                                        @error('catalog_size_chart_id')
-                                            <div class="detail-error">{{ $message }}</div>
-                                        @enderror
+                                        <div class="detail-note mt-3">
+                                            Ukuran standar tersedia dari XS hingga XXL.
+                                            Panduan angka ukuran dalam cm akan ditampilkan
+                                            setelah data ukuran resmi produk dilengkapi.
+                                        </div>
+                                    @else
+                                        <div class="detail-note">
+                                            Ukuran standar belum tersedia untuk produk ini.
+                                        </div>
+                                    @endif
+
+                                    @error('catalog_size_chart_id')
+                                        <div class="detail-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- Ukuran Sendiri --}}
+                                @if($catalog->measurements->isNotEmpty())
+                                    <div id="customSizePanel" class="measurement-panel mb-4">
+
+                                        <label class="detail-label">
+                                            Masukkan Ukuran Tubuh
+                                        </label>
+
+                                        <p class="small text-muted">
+                                            Masukkan ukuran dalam sentimeter (cm).
+                                            Gunakan pita ukur dan isi sesuai ukuran tubuh.
+                                        </p>
+
+                                        @if($profiles->isNotEmpty())
+                                            <div class="mb-4">
+                                                <label class="detail-label">Gunakan Profil Ukuran Tersimpan</label>
+
+                                                <select id="savedMeasurementProfile" class="detail-select">
+                                                    <option value="">-- Pilih Profil Ukuran --</option>
+
+                                                    @foreach($profiles as $profile)
+                                                        <option
+                                                            value="{{ $profile->id }}"
+                                                            data-measurements="{{ json_encode($profile->only([
+                                                                'lingkar_dada',
+                                                                'lingkar_pinggang',
+                                                                'lingkar_pinggul',
+                                                                'lebar_bahu',
+                                                                'panjang_badan',
+                                                                'panjang_dress',
+                                                                'panjang_bawahan',
+                                                                'panjang_lengan'
+                                                            ])) }}">
+                                                            {{ $profile->profile_name }} ({{ $profile->owner }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+
+                                                <small class="text-muted d-block mt-2">
+                                                    Pilih profil untuk mengisi ukuran secara otomatis.
+                                                    Kamu masih bisa mengubah ukurannya.
+                                                </small>
+                                            </div>
+                                        @endif
+
+                                        @foreach($catalog->measurements->sortBy('sort_order') as $measurement)
+                                            <div class="mb-3">
+
+                                                <label class="detail-label">
+                                                    {{ $measurement->measurement_label }}
+                                                    ({{ $measurement->unit }})
+                                                    @if($measurement->is_required)
+                                                        <span class="text-danger">*</span>
+                                                    @endif
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    step="0.1"
+                                                    min="1"
+                                                    max="500"
+                                                    name="custom_measurements[{{ $measurement->measurement_name }}]"
+                                                    class="detail-input custom-measurement-input"
+                                                    data-measurement-name="{{ $measurement->measurement_name }}"
+                                                    value="{{ old('custom_measurements.' . $measurement->measurement_name) }}"
+                                                    data-required="{{ $measurement->is_required ? '1' : '0' }}"
+                                                    placeholder="Contoh: 90"
+                                                    disabled>
+
+                                                @error('custom_measurements.' . $measurement->measurement_name)
+                                                    <div class="detail-error">{{ $message }}</div>
+                                                @enderror
+
+                                            </div>
+                                        @endforeach
 
                                     </div>
                                 @endif
 
                                 {{-- Jumlah --}}
                                 <div class="mb-4">
+                                    <label class="detail-label">Jumlah Produk</label>
 
-                                    <label class="detail-label">
-                                        Jumlah Produk
-                                    </label>
-
-                                    <input type="number"
-                                           name="quantity"
-                                           class="detail-input"
-                                           value="{{ old('quantity', 1) }}"
-                                           min="1"
-                                           max="99"
-                                           required>
-
-                                    @error('quantity')
-                                        <div class="detail-error">{{ $message }}</div>
-                                    @enderror
-
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        class="detail-input"
+                                        value="{{ old('quantity', 1) }}"
+                                        min="1"
+                                        max="99"
+                                        required>
                                 </div>
 
                                 <button type="submit" class="btn-add-cart">
@@ -385,8 +503,7 @@
                         @else
 
                             <div class="detail-note mb-3">
-                                Silakan login terlebih dahulu untuk menambahkan
-                                produk ke keranjang.
+                                Silakan login terlebih dahulu untuk menambahkan produk ke keranjang.
                             </div>
 
                             <a href="{{ route('login') }}"
@@ -399,11 +516,21 @@
                     @else
 
                         <div class="detail-note">
-                            Harga produk belum tersedia. Silakan hubungi kami
-                            untuk informasi lebih lanjut.
+                            Harga produk belum tersedia.
                         </div>
 
                     @endif
+
+                @else
+
+                    <div class="detail-note mb-3">
+                        Layanan Custom Tailoring memerlukan konsultasi terlebih dahulu.
+                    </div>
+
+                    <a href="{{ route('booking.index') }}"
+                       class="btn-add-cart d-block text-center text-decoration-none">
+                        Konsultasi Jahit
+                    </a>
 
                 @endif
 
@@ -415,9 +542,88 @@
                 </a>
 
             </div>
-
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sizeOptions = document.querySelectorAll('input[name="size_type"]');
+    const standardPanel = document.getElementById('standardSizePanel');
+    const customPanel = document.getElementById('customSizePanel');
+    const standardSelect = document.getElementById('standardSizeSelect');
+    const customInputs = document.querySelectorAll('.custom-measurement-input');
+
+    const savedProfileSelect = document.getElementById('savedMeasurementProfile');
+
+    const profileFieldMap = {
+        lingkar_dada: 'lingkar_dada',
+        lingkar_pinggang: 'lingkar_pinggang',
+        lingkar_pinggul: 'lingkar_pinggul',
+        lebar_bahu: 'lebar_bahu',
+        panjang_baju: 'panjang_badan',
+        panjang_gamis: 'panjang_badan',
+        panjang_atasan: 'panjang_badan',
+        panjang_dress: 'panjang_dress',
+        panjang_rok: 'panjang_bawahan',
+        panjang_celana: 'panjang_bawahan',
+        panjang_lengan: 'panjang_lengan'
+    };
+
+    if (savedProfileSelect) {
+        savedProfileSelect.addEventListener('change', function () {
+            const selectedOption = this.options[this.selectedIndex];
+
+            if (!this.value) {
+                return;
+            }
+
+            const measurements = JSON.parse(
+                selectedOption.dataset.measurements
+            );
+
+            customInputs.forEach(function (input) {
+                const measurementName = input.dataset.measurementName;
+                const profileField = profileFieldMap[measurementName];
+
+                if (profileField && measurements[profileField] !== null) {
+                    input.value = measurements[profileField] ?? '';
+                }
+            });
+        });
+    }
+
+    function updateSizePanel() {
+        const selected = document.querySelector('input[name="size_type"]:checked');
+        const sizeType = selected ? selected.value : 'standard';
+
+        if (standardPanel) {
+            standardPanel.style.display = sizeType === 'standard' ? 'block' : 'none';
+        }
+
+        if (standardSelect) {
+            standardSelect.disabled = sizeType !== 'standard';
+            standardSelect.required = sizeType === 'standard';
+        }
+
+        if (customPanel) {
+            customPanel.style.display = sizeType === 'custom' ? 'block' : 'none';
+        }
+
+        customInputs.forEach(function (input) {
+            const isCustom = sizeType === 'custom';
+
+            input.disabled = !isCustom;
+            input.required = isCustom && input.dataset.required === '1';
+        });
+    }
+
+    sizeOptions.forEach(function (option) {
+        option.addEventListener('change', updateSizePanel);
+    });
+
+    updateSizePanel();
+});
+</script>
 
 @endsection

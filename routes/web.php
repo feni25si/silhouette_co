@@ -50,15 +50,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('catalogs', AdminCatalogController::class);
 });
 
-// Data Ukuran Pelanggan
-Route::get('/customer/ukuran', [MeasurementController::class, 'index'])
-    ->name('customer.ukuran.index');
+// Profil Ukuran Pelanggan
+Route::middleware('auth')->group(function () {
+    Route::get('/customer/ukuran', [MeasurementController::class, 'index'])
+        ->name('customer.ukuran.index');
 
-Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
-    ->name('customer.ukuran.create');
+    Route::get('/customer/ukuran/tambah', [MeasurementController::class, 'create'])
+        ->name('customer.ukuran.create');
 
-Route::post('/customer/ukuran', [MeasurementController::class, 'store'])
-    ->name('customer.ukuran.store');
+    Route::post('/customer/ukuran', [MeasurementController::class, 'store'])
+        ->name('customer.ukuran.store');
+
+    Route::get('/customer/ukuran/{id}', [MeasurementController::class, 'show'])
+        ->name('customer.ukuran.show');
+
+    Route::get('/customer/ukuran/{id}/edit', [MeasurementController::class, 'edit'])
+        ->name('customer.ukuran.edit');
+
+    Route::put('/customer/ukuran/{id}', [MeasurementController::class, 'update'])
+        ->name('customer.ukuran.update');
+});
 
 // Booking Kunjungan
 Route::middleware('auth')->group(function () {

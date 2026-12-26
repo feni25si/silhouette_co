@@ -87,7 +87,7 @@ class CatalogController extends Controller
         ));
     }
 
-    // Menampilkan detail produk
+   // Menampilkan detail produk
     public function show(Catalog $catalog)
     {
         abort_unless($catalog->is_active, 404);
@@ -98,6 +98,11 @@ class CatalogController extends Controller
             'measurements'
         ]);
 
-        return view('catalog.show', compact('catalog'));
+        // Mengambil profil ukuran milik pelanggan yang sedang login
+        $profiles = auth()->check()
+            ? auth()->user()->measurementProfiles()->latest()->get()
+            : collect();
+
+        return view('catalog.show', compact('catalog', 'profiles'));
     }
 }

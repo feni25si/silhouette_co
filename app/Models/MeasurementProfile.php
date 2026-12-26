@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MeasurementProfile extends Model
 {
     protected $fillable = [
+        'user_id',
         'profile_name',
         'owner',
         'lingkar_dada',
@@ -30,4 +32,9 @@ class MeasurementProfile extends Model
         'jarak_puncak_dada',
         'lingkar_leher',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

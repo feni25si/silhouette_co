@@ -201,8 +201,28 @@
 
                                     @if($item->sizeChart)
                                         <p class="cart-detail">
-                                            Ukuran: {{ $item->sizeChart->size_label }}
+                                            Ukuran: {{ $item->sizeChart->size_label }} (Standar)
                                         </p>
+
+                                    @elseif($item->custom_measurements)
+                                        <div class="cart-detail mb-2">
+                                            <strong>Ukuran Sendiri:</strong>
+
+                                            <ul class="mb-0 mt-1 ps-3">
+                                                @foreach($item->custom_measurements as $measurementName => $measurementValue)
+                                                    @php
+                                                        $measurement = $item->catalog
+                                                            ->measurements
+                                                            ->firstWhere('measurement_name', $measurementName);
+                                                    @endphp
+
+                                                    <li>
+                                                        {{ $measurement->measurement_label ?? str_replace('_', ' ', ucfirst($measurementName)) }}:
+                                                        {{ $measurementValue }} cm
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
                                     @endif
 
                                     <p class="cart-price mb-3">

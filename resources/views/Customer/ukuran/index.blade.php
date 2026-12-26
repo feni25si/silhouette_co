@@ -112,13 +112,13 @@
 
                         <div class="d-flex gap-2">
 
-                            <a href="#"
-                               class="btn btn-measurement btn-sm flex-fill">
+                            <a href="{{ route('customer.ukuran.show', $profile->id) }}"
+                            class="btn btn-measurement btn-sm flex-fill">
                                 View Details
                             </a>
 
-                            <a href="#"
-                               class="btn btn-outline-secondary btn-sm flex-fill">
+                            <a href="{{ route('customer.ukuran.edit', $profile->id) }}"
+                            class="btn btn-outline-secondary btn-sm flex-fill">
                                 Edit
                             </a>
 

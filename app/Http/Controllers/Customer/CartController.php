@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Catalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class CartController extends Controller
 {
@@ -14,7 +15,11 @@ class CartController extends Controller
     public function index()
     {
         $cart = auth()->user()->cart()
-            ->with(['items.catalog', 'items.color', 'items.sizeChart'])
+            ->with([
+                'items.catalog.measurements',
+                'items.color',
+                'items.sizeChart'
+            ])
             ->first();
 
         return view('cart.index', compact('cart'));
@@ -26,15 +31,30 @@ class CartController extends Controller
         $request->validate([
             'catalog_id' => ['required', 'exists:catalogs,id'],
             'catalog_color_id' => ['nullable', 'exists:catalog_colors,id'],
-            'catalog_size_chart_id' => ['nullable', 'exists:catalog_size_charts,id'],
+            'size_type' => ['required', 'in:standard,custom'],
+            'catalog_size_chart_id' => [
+                'nullable',
+                'required_if:size_type,standard',
+                'exists:catalog_size_charts,id',
+            ],
+            'custom_measurements' => [
+                'nullable',
+                'required_if:size_type,custom',
+                'array',
+                'min:1',
+            ],
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $catalog = Catalog::with(['colors', 'sizeCharts'])
+        // Ambil produk beserta pilihan warna dan ukuran
+        $catalog = Catalog::with(['colors', 'sizeCharts', 'measurements'])
             ->where('is_active', true)
             ->findOrFail($request->catalog_id);
 
-        // Pastikan pilihan warna milik produk yang dipilih
+        // Hanya produk Ready Design yang bisa masuk keranjang
+        abort_unless($catalog->service_type === 'ready_design', 403);
+
+        // Validasi warna produk
         if ($request->filled('catalog_color_id')) {
             abort_unless(
                 $catalog->colors->contains('id', $request->catalog_color_id),
@@ -46,16 +66,83 @@ class CartController extends Controller
             ])->withInput();
         }
 
-        // Pastikan pilihan ukuran milik produk yang dipilih
-        if ($request->filled('catalog_size_chart_id')) {
+        $sizeChartId = null;
+        $customMeasurements = null;
+
+        // Validasi ukuran standar
+        if ($request->size_type === 'standard') {
+            if ($catalog->sizeCharts->isEmpty()) {
+                return back()->withErrors([
+                    'size_type' => 'Ukuran standar belum tersedia.'
+                ])->withInput();
+            }
+
             abort_unless(
-                $catalog->sizeCharts->contains('id', $request->catalog_size_chart_id),
+                $catalog->sizeCharts->contains(
+                    'id',
+                    $request->catalog_size_chart_id
+                ),
                 422
             );
-        } elseif ($catalog->sizeCharts->isNotEmpty()) {
-            return back()->withErrors([
-                'catalog_size_chart_id' => 'Silakan pilih ukuran produk.'
-            ])->withInput();
+
+            $sizeChartId = $request->catalog_size_chart_id;
+        }
+
+        // Validasi ukuran sendiri berdasarkan data produk
+        if ($request->size_type === 'custom') {
+
+            $measurements = $catalog->measurements
+                ->sortBy('sort_order');
+
+            if ($measurements->isEmpty()) {
+                return back()->withErrors([
+                    'size_type' => 'Pengukuran khusus belum tersedia untuk produk ini.'
+                ])->withInput();
+            }
+
+            $allowedNames = $measurements
+                ->pluck('measurement_name')
+                ->values()
+                ->all();
+
+            // Aturan hanya menerima nama pengukuran yang terdaftar
+            $measurementRules = [
+                'custom_measurements' => [
+                    'required',
+                    'array:' . implode(',', $allowedNames),
+                    'min:1',
+                ],
+            ];
+
+            // Buat validasi untuk setiap bagian tubuh
+            foreach ($measurements as $measurement) {
+                $field = 'custom_measurements.' . $measurement->measurement_name;
+
+                $measurementRules[$field] = $measurement->is_required
+                    ? ['required', 'numeric', 'min:1', 'max:500']
+                    : ['nullable', 'numeric', 'min:1', 'max:500'];
+            }
+
+            $validated = Validator::make(
+                $request->all(),
+                $measurementRules,
+                [
+                    'custom_measurements.required' =>
+                        'Silakan lengkapi ukuran tubuh.',
+                    'custom_measurements.array' =>
+                        'Format ukuran tubuh tidak valid.',
+                    'custom_measurements.*.required' =>
+                        'Bagian ukuran ini wajib diisi.',
+                    'custom_measurements.*.numeric' =>
+                        'Ukuran harus berupa angka.',
+                    'custom_measurements.*.min' =>
+                        'Ukuran minimal 1 cm.',
+                    'custom_measurements.*.max' =>
+                        'Ukuran maksimal 500 cm.',
+                ]
+            )->validate();
+
+            $customMeasurements = $validated['custom_measurements'];
         }
 
         // Gunakan harga promo jika sedang berlaku
@@ -72,19 +159,37 @@ class CartController extends Controller
             return back()->with('error', 'Harga produk belum tersedia.');
         }
 
-        DB::transaction(function () use ($request, $price) {
+        DB::transaction(function () use (
+            $request,
+            $price,
+            $sizeChartId,
+            $customMeasurements
+        ) {
             $cart = $request->user()->cart()->firstOrCreate([]);
 
+            // Ukuran sendiri dibuat sebagai item terpisah
+            if ($request->size_type === 'custom') {
+                $cart->items()->create([
+                    'catalog_id' => $request->catalog_id,
+                    'catalog_color_id' => $request->catalog_color_id,
+                    'catalog_size_chart_id' => null,
+                    'custom_measurements' => $customMeasurements,
+                    'quantity' => $request->quantity,
+                    'price' => $price,
+                ]);
+
+                return;
+            }
+
+            // Gabungkan item jika produk, warna, dan ukuran sama
             $query = $cart->items()
-                ->where('catalog_id', $request->catalog_id);
+                ->where('catalog_id', $request->catalog_id)
+                ->where('catalog_size_chart_id', $sizeChartId)
+                ->whereNull('custom_measurements');
 
             $request->filled('catalog_color_id')
                 ? $query->where('catalog_color_id', $request->catalog_color_id)
                 : $query->whereNull('catalog_color_id');
-
-            $request->filled('catalog_size_chart_id')
-                ? $query->where('catalog_size_chart_id', $request->catalog_size_chart_id)
-                : $query->whereNull('catalog_size_chart_id');
 
             $item = $query->first();
 
@@ -94,7 +199,8 @@ class CartController extends Controller
                 $cart->items()->create([
                     'catalog_id' => $request->catalog_id,
                     'catalog_color_id' => $request->catalog_color_id,
-                    'catalog_size_chart_id' => $request->catalog_size_chart_id,
+                    'catalog_size_chart_id' => $sizeChartId,
+                    'custom_measurements' => null,
                     'quantity' => $request->quantity,
                     'price' => $price,
                 ]);
