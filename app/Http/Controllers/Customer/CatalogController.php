@@ -47,7 +47,24 @@ class CatalogController extends Controller
             $catalogQuery->where('category', $request->category);
         }
 
-        $catalogs = $catalogQuery->latest()->get();
+        // Pengurutan produk
+        switch ($request->get('sort')) {
+            case 'price_low':
+                $catalogQuery->orderBy('price', 'asc');
+                break;
+
+            case 'price_high':
+                $catalogQuery->orderByDesc('price');
+                break;
+
+            case 'latest':
+            default:
+                $catalogQuery->latest();
+                break;
+        }
+
+        // Pagination 9 produk per halaman
+        $catalogs = $catalogQuery->paginate(9)->withQueryString();
 
         // Mengambil produk promo yang masih berlaku
         $promos = Catalog::where('is_active', true)

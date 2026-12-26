@@ -131,6 +131,24 @@
         color: white;
     }
 
+    /* Pagination */
+    .pagination .page-link {
+        color: #86605b;
+        border-color: #e4d5cf;
+        padding: 9px 15px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #a47770;
+        border-color: #a47770;
+        color: white;
+    }
+
+    .pagination .page-link:hover {
+        background: #f2e8e3;
+        color: #51413d;
+    }
+
     .consultation-section {
         background: #faf7f3;
         padding-top: 65px;
@@ -299,7 +317,8 @@
 
                 <div class="row g-3 align-items-end">
 
-                    <div class="col-md-6">
+                    <!-- Pencarian -->
+                    <div class="col-md-4">
                         <label class="form-label">Cari Produk</label>
                         <input
                             type="text"
@@ -310,7 +329,8 @@
                         >
                     </div>
 
-                    <div class="col-md-4">
+                    <!-- Filter Kategori -->
+                    <div class="col-md-3">
                         <label class="form-label">Kategori</label>
                         <select name="category" class="form-select">
 
@@ -328,6 +348,27 @@
                         </select>
                     </div>
 
+                    <!-- Pengurutan -->
+                    <div class="col-md-3">
+                        <label class="form-label">Urutkan Produk</label>
+                        <select name="sort" class="form-select">
+
+                            <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>
+                                Terbaru
+                            </option>
+
+                            <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>
+                                Harga Terendah
+                            </option>
+
+                            <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>
+                                Harga Tertinggi
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- Tombol Cari -->
                     <div class="col-md-2 d-grid">
                         <button type="submit" class="btn btn-catalog">
                             <i class="bi bi-search"></i> Cari
@@ -336,7 +377,8 @@
 
                 </div>
 
-                @if(request()->filled('search') || request()->filled('category'))
+                <!-- Hapus Filter -->
+                @if(request()->filled('search') || request()->filled('category') || request()->filled('sort'))
                     <div class="mt-3">
                         <a
                             href="{{ route('catalog.index') }}"
@@ -350,6 +392,15 @@
 
             </form>
 
+        </div>
+
+        <!-- Informasi Jumlah Produk -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <p class="text-muted mb-0">
+                Menampilkan {{ $catalogs->firstItem() ?? 0 }}
+                - {{ $catalogs->lastItem() ?? 0 }}
+                dari {{ $catalogs->total() }} produk
+            </p>
         </div>
 
         <!-- Daftar Produk -->
@@ -433,6 +484,13 @@
             @endforelse
 
         </div>
+
+        <!-- Pagination -->
+        @if($catalogs->hasPages())
+            <div class="d-flex justify-content-center mt-5">
+                {{ $catalogs->withQueryString()->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
 
     </section>
 
