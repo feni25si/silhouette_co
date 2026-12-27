@@ -12,7 +12,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController as LandingDashboardController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\Customer\CartController;
-
+use App\Http\Controllers\Customer\CheckoutController;
+use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Customer\PaymentController;
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -119,8 +121,40 @@ Route::get('/artikel', [ArtikelController::class, 'index'])
 Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
     ->name('artikel.show');
 
-// Keranjang Belanja
-Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
-Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
-Route::put('/keranjang/{cartItem}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+// Keranjang Belanja dan Checkout
+Route::middleware('auth')->group(function () {
+
+    // Keranjang
+    Route::get('/keranjang', [CartController::class, 'index'])
+        ->name('cart.index');
+
+    Route::post('/keranjang', [CartController::class, 'store'])
+        ->name('cart.store');
+
+    Route::put('/keranjang/{cartItem}', [CartController::class, 'update'])
+        ->name('cart.update');
+
+    Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])
+        ->name('cart.destroy');
+
+    // Checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    // Pesanan Saya
+    Route::get('/pesanan-saya', [OrderController::class, 'index'])
+        ->name('customer.orders.index');
+
+    Route::get('/pesanan-saya/{id}', [OrderController::class, 'show'])
+        ->name('customer.orders.show');
+
+    // Pembayaran
+    Route::get('/pesanan-saya/{orderId}/pembayaran', [PaymentController::class, 'create'])
+        ->name('customer.payments.create');
+
+    Route::post('/pesanan-saya/{orderId}/pembayaran', [PaymentController::class, 'store'])
+        ->name('customer.payments.store');
+});

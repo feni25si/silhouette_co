@@ -307,11 +307,11 @@
                             Biaya pengiriman dan pembayaran akan dihitung pada tahap checkout.
                         </p>
 
-                        <button type="button"
-                                class="btn btn-secondary w-100"
-                                disabled>
+                        <a href="{{ route('checkout.index') }}"
+                        class="btn w-100"
+                        style="background: #9b877d; color: white; padding: 13px; border-radius: 9px;">
                             Lanjut ke Checkout
-                        </button>
+                        </a>
 
                         <a href="{{ route('catalog.index') }}" class="btn-continue">
                             Lanjut Belanja

@@ -88,7 +88,7 @@ class CatalogController extends Controller
     }
 
    // Menampilkan detail produk
-    public function show(Catalog $catalog)
+   public function show(Catalog $catalog)
     {
         abort_unless($catalog->is_active, 404);
 
@@ -98,7 +98,7 @@ class CatalogController extends Controller
             'measurements'
         ]);
 
-        // Mengambil profil ukuran milik pelanggan yang sedang login
+        // Ambil profil ukuran milik pelanggan yang sedang login
         $profiles = auth()->check()
             ? auth()->user()->measurementProfiles()->latest()->get()
             : collect();

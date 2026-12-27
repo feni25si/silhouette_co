@@ -427,11 +427,23 @@
                                                                 'lingkar_dada',
                                                                 'lingkar_pinggang',
                                                                 'lingkar_pinggul',
+                                                                'tinggi_pinggul',
                                                                 'lebar_bahu',
                                                                 'panjang_badan',
+                                                                'panjang_muka',
+                                                                'panjang_punggung',
                                                                 'panjang_dress',
                                                                 'panjang_bawahan',
-                                                                'panjang_lengan'
+                                                                'lingkar_pisak',
+                                                                'lingkar_paha',
+                                                                'lingkar_bawah_celana',
+                                                                'lingkar_ketiak',
+                                                                'panjang_lengan',
+                                                                'lingkar_lengan_atas',
+                                                                'lingkar_pergelangan_tangan',
+                                                                'tinggi_puncak_dada',
+                                                                'jarak_puncak_dada',
+                                                                'lingkar_leher'
                                                             ])) }}">
                                                             {{ $profile->profile_name }} ({{ $profile->owner }})
                                                         </option>
@@ -560,14 +572,29 @@ document.addEventListener('DOMContentLoaded', function () {
         lingkar_dada: 'lingkar_dada',
         lingkar_pinggang: 'lingkar_pinggang',
         lingkar_pinggul: 'lingkar_pinggul',
+        tinggi_pinggul: 'tinggi_pinggul',
         lebar_bahu: 'lebar_bahu',
+
         panjang_baju: 'panjang_badan',
         panjang_gamis: 'panjang_badan',
         panjang_atasan: 'panjang_badan',
+
         panjang_dress: 'panjang_dress',
         panjang_rok: 'panjang_bawahan',
         panjang_celana: 'panjang_bawahan',
-        panjang_lengan: 'panjang_lengan'
+
+        lingkar_pisak: 'lingkar_pisak',
+        lingkar_paha: 'lingkar_paha',
+        lingkar_bawah_celana: 'lingkar_bawah_celana',
+        lingkar_ketiak: 'lingkar_ketiak',
+
+        panjang_lengan: 'panjang_lengan',
+        lingkar_lengan_atas: 'lingkar_lengan_atas',
+        lingkar_pergelangan_tangan: 'lingkar_pergelangan_tangan',
+
+        tinggi_puncak_dada: 'tinggi_puncak_dada',
+        jarak_puncak_dada: 'jarak_puncak_dada',
+        lingkar_leher: 'lingkar_leher'
     };
 
     if (savedProfileSelect) {
