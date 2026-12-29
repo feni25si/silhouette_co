@@ -41,7 +41,7 @@ class User extends Authenticatable
 
     public function measurementProfiles(): HasMany
     {
-        return $this->hasMany(Order::class);
+        return $this->hasMany(MeasurementProfile::class);
     }
 
     public function orders(): HasMany

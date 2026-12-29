@@ -10,12 +10,12 @@ class MeasurementController extends Controller
     // Menampilkan profil ukuran milik pelanggan yang login
     public function index()
     {
-        $profiles = auth()->user()
-            ->measurementProfiles()
-            ->latest()
-            ->get();
+    $profiles = auth()->user()
+        ->measurementProfiles()
+        ->latest()
+        ->get();
 
-        return view('customer.ukuran.index', compact('profiles'));
+    return view('customer.ukuran.index', compact('profiles'));
     }
 
     // Form tambah profil ukuran

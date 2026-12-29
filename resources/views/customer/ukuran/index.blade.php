@@ -92,7 +92,6 @@
         <div class="row g-4">
 
             @forelse ($profiles as $profile)
-
                 <div class="col-lg-4 col-md-6">
 
                     <div class="profile-card">
