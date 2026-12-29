@@ -78,7 +78,7 @@ class CheckoutController extends Controller
         $dp = round($total * 0.5, 2);
         $remaining = $total - $dp;
 
-        DB::transaction(function () use (
+        $order = DB::transaction(function () use (
             $cart,
             $validated,
             $subtotal,
@@ -121,9 +121,11 @@ class CheckoutController extends Controller
             }
 
             $cart->items()->delete();
+
+            return $order;
         });
 
-        return redirect()->route('home')
+        return redirect()->route('customer.orders.show', $order->id)
             ->with('success', 'Pesanan berhasil dibuat! Silakan lanjutkan pembayaran DP 50%.');
     }
 }

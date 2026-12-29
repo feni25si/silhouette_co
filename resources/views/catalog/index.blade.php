@@ -131,7 +131,6 @@
         color: white;
     }
 
-    /* Pagination */
     .pagination .page-link {
         color: #86605b;
         border-color: #e4d5cf;
@@ -213,27 +212,27 @@
 
 <div class="catalog-page">
 
-    <!-- Hero -->
+    <!-- Bagian Utama -->
     <section class="catalog-hero">
         <div class="container">
             <p class="text-uppercase mb-2">Silhouette & Co.</p>
-            <h1>Our Collection</h1>
+            <h1>Koleksi Kami</h1>
             <p class="mt-3">
-                Discover beautiful creations, thoughtfully crafted just for you.
+                Temukan berbagai koleksi busana indah yang dibuat dengan penuh perhatian untukmu.
             </p>
         </div>
     </section>
 
-    <!-- Promo Section -->
+    <!-- Bagian Promosi -->
     @if($promos->isNotEmpty())
         <section class="promo-section">
             <div class="container">
 
                 <div class="text-center mb-5">
-                    <span class="promo-label">Special Offers</span>
-                    <h2 class="catalog-title mt-3">Exclusive Promotions</h2>
+                    <span class="promo-label">Penawaran Spesial</span>
+                    <h2 class="catalog-title mt-3">Promosi Eksklusif</h2>
                     <p class="text-muted">
-                        Discover our special offers and enjoy something beautiful.
+                        Nikmati berbagai penawaran spesial dari Silhouette & Co.
                     </p>
                 </div>
 
@@ -252,14 +251,14 @@
                                     >
                                 @else
                                     <div class="catalog-image d-flex align-items-center justify-content-center">
-                                        <span class="text-muted">No Image Available</span>
+                                        <span class="text-muted">Gambar Tidak Tersedia</span>
                                     </div>
                                 @endif
 
                                 <div class="card-body p-4">
 
                                     <span class="promo-label mb-3">
-                                        Special Promo
+                                        Promo Spesial
                                     </span>
 
                                     <p class="catalog-category mt-3 mb-2">
@@ -304,9 +303,9 @@
     <section class="container py-5">
 
         <div class="text-center mb-5">
-            <h2 class="catalog-title">Explore Our Catalog</h2>
+            <h2 class="catalog-title">Jelajahi Katalog Kami</h2>
             <p class="text-muted">
-                Find your favorite style and make it uniquely yours.
+                Temukan gaya favoritmu dan jadikan penampilanmu lebih istimewa.
             </p>
         </div>
 
@@ -420,7 +419,7 @@
                             >
                         @else
                             <div class="catalog-image d-flex align-items-center justify-content-center">
-                                <span class="text-muted">No Image Available</span>
+                                <span class="text-muted">Gambar Tidak Tersedia</span>
                             </div>
                         @endif
 
@@ -496,7 +495,7 @@
 
 </div>
 
-<!-- Consultation Section -->
+<!-- Bagian Konsultasi Custom Tailoring -->
 <section class="consultation-section">
 
     <div class="container">
@@ -504,15 +503,16 @@
         <div class="text-center mb-5">
 
             <h2 class="catalog-title">
-                Have Something Special in Mind?
+                Punya Desain Pakaian Impian?
             </h2>
 
             <p class="text-muted consultation-description">
-                Whether you have your own design in mind or need outfits
-                made in larger quantities, Silhouette & Co. is ready to
-                bring your ideas to life. Share your inspiration with us
-                through WhatsApp or visit our store for a personal
-                consultation. Let us create something beautiful just for you.
+                Ingin memiliki pakaian dengan desain sesuai keinginanmu?
+                Silhouette & Co. siap membantu mewujudkannya.
+                Bagikan inspirasi desainmu melalui WhatsApp atau
+                kunjungi toko kami untuk berkonsultasi secara langsung.
+                Mari ciptakan pakaian istimewa yang sesuai dengan
+                keinginan dan gayamu.
             </p>
 
         </div>
@@ -520,7 +520,7 @@
         <div class="consultation-card p-4 p-md-5 text-center mx-auto rounded-4">
 
             <h4 class="catalog-title mb-4">
-                Choose Your Consultation
+                Pilih Metode Konsultasi
             </h4>
 
             <div class="d-flex flex-wrap justify-content-center gap-3">

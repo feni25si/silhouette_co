@@ -15,6 +15,7 @@ use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentController;
+use App\Models\Catalog;
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -23,7 +24,22 @@ Route::get('/', function () {
 
 // Home Silhouette & Co.
 Route::get('/home', function () {
-    return view('home');
+    $promos = Catalog::where('is_active', true)
+        ->where('is_promo', true)
+        ->whereNotNull('discount_price')
+        ->where(function ($query) {
+            $query->whereNull('promo_start')
+                ->orWhereDate('promo_start', '<=', today());
+        })
+        ->where(function ($query) {
+            $query->whereNull('promo_end')
+                ->orWhereDate('promo_end', '>=', today());
+        })
+        ->latest()
+        ->take(3)
+        ->get();
+
+    return view('home', compact('promos'));
 })->name('home');
 
 // Dashboard Customer
@@ -83,6 +99,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/booking', [BookingController::class, 'store'])
         ->name('booking.store');
+
+    Route::post('/booking/{bookingId}/cancel', [BookingController::class, 'cancel'])
+    ->name('booking.cancel');
 });
 
 // Auth guest routes

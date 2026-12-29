@@ -68,6 +68,11 @@
         background: #eee;
         color: #999;
         cursor: not-allowed;
+        text-decoration: none;
+    }
+
+    /* Hanya jam sesi yang dicoret jika jadwal penuh */
+    .session-option.full > div {
         text-decoration: line-through;
     }
 
@@ -86,6 +91,7 @@
 
 <div class="booking-page">
 
+    {{-- HERO --}}
     <section class="booking-hero">
         <div class="container">
             <p class="text-uppercase mb-2">Silhouette & Co.</p>
@@ -98,9 +104,16 @@
 
     <div class="container py-5">
 
+        {{-- NOTIFIKASI --}}
         @if(session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
             </div>
         @endif
 
@@ -114,6 +127,7 @@
             </div>
         @endif
 
+        {{-- FORM BOOKING --}}
         <div class="row justify-content-center">
             <div class="col-lg-9">
 
@@ -122,6 +136,11 @@
                     <form action="{{ route('booking.store') }}" method="POST">
                         @csrf
 
+                        <input type="hidden"
+                               name="booking_type"
+                               value="custom_order">
+
+                        {{-- PILIH TANGGAL --}}
                         <h3 class="booking-title mb-2">
                             Choose Your Date
                         </h3>
@@ -131,31 +150,47 @@
                         </p>
 
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <button type="button" class="btn btn-light" id="prevMonth">
+
+                            <button type="button"
+                                    class="btn btn-light"
+                                    id="prevMonth">
                                 &laquo;
                             </button>
 
-                            <h5 id="monthYear" class="booking-title mb-0"></h5>
+                            <h5 id="monthYear"
+                                class="booking-title mb-0">
+                            </h5>
 
-                            <button type="button" class="btn btn-light" id="nextMonth">
+                            <button type="button"
+                                    class="btn btn-light"
+                                    id="nextMonth">
                                 &raquo;
                             </button>
+
                         </div>
 
                         <div class="row row-cols-7 g-2 text-center mb-2">
                             @foreach(['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $day)
                                 <div class="col">
-                                    <small class="fw-bold text-muted">{{ $day }}</small>
+                                    <small class="fw-bold text-muted">
+                                        {{ $day }}
+                                    </small>
                                 </div>
                             @endforeach
                         </div>
 
-                        <div id="calendarDays" class="row row-cols-7 g-2 text-center"></div>
+                        <div id="calendarDays"
+                             class="row row-cols-7 g-2 text-center">
+                        </div>
 
-                        <input type="hidden" name="booking_date" id="bookingDate" required>
+                        <input type="hidden"
+                               name="booking_date"
+                               id="bookingDate"
+                               required>
 
                         <hr class="my-4">
 
+                        {{-- PILIH SESI --}}
                         <h3 class="booking-title mb-2">
                             Choose Your Session
                         </h3>
@@ -164,34 +199,55 @@
                             Setiap sesi hanya tersedia untuk satu pelanggan per hari.
                         </p>
 
-                        <input type="hidden" name="session" id="selectedSession" required>
+                        <input type="hidden"
+                               name="session"
+                               id="selectedSession"
+                               required>
 
                         <div class="row g-3">
 
                             <div class="col-md-4">
-                                <button type="button" class="session-option"
-                                    data-session="pagi" disabled>
+                                <button type="button"
+                                        class="session-option"
+                                        data-session="pagi"
+                                        disabled>
+
                                     <strong>☀️ Pagi</strong>
                                     <div>08.00 – 10.00</div>
-                                    <small class="session-status">Pilih tanggal dahulu</small>
+                                    <small class="session-status">
+                                        Pilih tanggal dahulu
+                                    </small>
+
                                 </button>
                             </div>
 
                             <div class="col-md-4">
-                                <button type="button" class="session-option"
-                                    data-session="siang" disabled>
+                                <button type="button"
+                                        class="session-option"
+                                        data-session="siang"
+                                        disabled>
+
                                     <strong>🌤️ Siang</strong>
                                     <div>11.00 – 14.00</div>
-                                    <small class="session-status">Pilih tanggal dahulu</small>
+                                    <small class="session-status">
+                                        Pilih tanggal dahulu
+                                    </small>
+
                                 </button>
                             </div>
 
                             <div class="col-md-4">
-                                <button type="button" class="session-option"
-                                    data-session="sore" disabled>
+                                <button type="button"
+                                        class="session-option"
+                                        data-session="sore"
+                                        disabled>
+
                                     <strong>🌅 Sore</strong>
                                     <div>15.00 – 17.00</div>
-                                    <small class="session-status">Pilih tanggal dahulu</small>
+                                    <small class="session-status">
+                                        Pilih tanggal dahulu
+                                    </small>
+
                                 </button>
                             </div>
 
@@ -199,31 +255,41 @@
 
                         <hr class="my-4">
 
-                        
+                        {{-- INFORMASI PELANGGAN --}}
                         <div class="mb-4">
+
                             <h3 class="booking-title mb-3">
                                 Informasi Pelanggan
                             </h3>
 
                             <div class="p-3 p-md-4 rounded-3"
-                                style="background: #faf7f3; border: 1px solid #eadbd5;">
+                                 style="background: #faf7f3; border: 1px solid #eadbd5;">
 
                                 <div class="mb-3">
-                                    <label class="form-label text-muted">Nama Lengkap</label>
+                                    <label class="form-label text-muted">
+                                        Nama Lengkap
+                                    </label>
+
                                     <p class="fw-semibold mb-0">
                                         {{ auth()->user()->name }}
                                     </p>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label text-muted">Email</label>
+                                    <label class="form-label text-muted">
+                                        Email
+                                    </label>
+
                                     <p class="fw-semibold mb-0">
                                         {{ auth()->user()->email }}
                                     </p>
                                 </div>
 
                                 <div>
-                                    <label class="form-label text-muted">Nomor Telepon</label>
+                                    <label class="form-label text-muted">
+                                        Nomor Telepon
+                                    </label>
+
                                     <p class="fw-semibold mb-0">
                                         {{ auth()->user()->phone ?? 'Nomor telepon belum diisi' }}
                                     </p>
@@ -232,18 +298,30 @@
                                 <small class="text-muted d-block mt-3">
                                     Informasi pelanggan diambil otomatis dari akun yang sedang login.
                                 </small>
+
                             </div>
                         </div>
 
+                        {{-- CATATAN --}}
                         <div class="mb-4">
-                            <label class="form-label">Catatan Tambahan</label>
-                            <textarea name="notes" class="form-control"
-                                rows="3" maxlength="1000"
-                                placeholder="Tuliskan kebutuhan konsultasimu...">{{ old('notes') }}</textarea>
+
+                            <label class="form-label">
+                                Catatan Tambahan
+                            </label>
+
+                            <textarea name="notes"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="1000"
+                                      placeholder="Tuliskan kebutuhan konsultasimu...">{{ old('notes') }}</textarea>
+
                         </div>
 
-                        <button type="submit" class="btn btn-booking w-100"
-                            id="submitBooking" disabled>
+                        {{-- TOMBOL KIRIM --}}
+                        <button type="submit"
+                                class="btn btn-booking w-100"
+                                id="submitBooking"
+                                disabled>
                             Kirim Booking
                         </button>
 
@@ -252,9 +330,141 @@
                 </div>
             </div>
         </div>
+
+        {{-- RIWAYAT BOOKING --}}
+        <div class="mt-5">
+
+            <h3 class="booking-title mb-3">
+                Riwayat Booking Saya
+            </h3>
+
+            <p class="text-muted mb-4">
+                Lihat jadwal konsultasi dan status booking kamu.
+            </p>
+
+            @forelse ($bookings as $booking)
+
+                <div class="booking-card p-4 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                        {{-- INFORMASI BOOKING --}}
+                        <div>
+
+                            <h5 class="booking-title mb-2">
+                                Konsultasi Custom Tailoring
+                            </h5>
+
+                            <p class="mb-1">
+                                <i class="bi bi-calendar3 me-2"></i>
+                                {{ $booking->booking_date->format('d M Y') }}
+                            </p>
+
+                            <p class="mb-1">
+                                <i class="bi bi-clock me-2"></i>
+                                {{ ucfirst($booking->session) }}
+                            </p>
+
+                            <p class="text-muted small mb-0">
+                                @if ($booking->session === 'pagi')
+                                    08.00 – 10.00
+                                @elseif ($booking->session === 'siang')
+                                    11.00 – 14.00
+                                @else
+                                    15.00 – 17.00
+                                @endif
+                            </p>
+
+                        </div>
+
+                        {{-- STATUS DAN TOMBOL PEMBATALAN --}}
+                        <div class="d-flex flex-column align-items-end gap-2">
+
+                            @php
+                                $statusLabels = [
+                                    'pending' => 'Menunggu Konfirmasi',
+                                    'confirmed' => 'Dikonfirmasi',
+                                    'completed' => 'Selesai',
+                                    'cancelled' => 'Dibatalkan',
+                                ];
+
+                                $statusColors = [
+                                    'pending' => 'warning',
+                                    'confirmed' => 'success',
+                                    'completed' => 'primary',
+                                    'cancelled' => 'danger',
+                                ];
+                            @endphp
+
+                            <span class="badge bg-{{ $statusColors[$booking->status] ?? 'secondary' }}"
+                                style="font-size: 13px; padding: 8px 12px;">
+                                {{ $statusLabels[$booking->status] ?? ucfirst($booking->status) }}
+                            </span>
+
+                            @if ($booking->status === 'pending')
+
+                                <form action="{{ route('booking.cancel', $booking->id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
+
+                                    @csrf
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Batalkan Booking
+
+                                    </button>
+
+                                </form>
+
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                    {{-- CATATAN BOOKING --}}
+                    @if ($booking->notes)
+
+                        <hr>
+
+                        <p class="small mb-0">
+                            <strong>Catatan:</strong>
+                            {{ $booking->notes }}
+                        </p>
+
+                    @endif
+
+                </div>
+
+            @empty
+
+                <div class="booking-card p-4 text-center">
+
+                    <i class="bi bi-calendar-heart fs-1 mb-3 d-block"
+                       style="color: #a47770;">
+                    </i>
+
+                    <h5 class="booking-title">
+                        Belum Ada Riwayat Booking
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Booking konsultasi yang kamu buat akan muncul di sini.
+                    </p>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
     </div>
 </div>
 
+{{-- JAVASCRIPT KALENDER DAN KETERSEDIAAN SESI --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -286,6 +496,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderCalendar() {
+
         calendarDays.innerHTML = '';
 
         const year = displayedMonth.getFullYear();
@@ -293,7 +504,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         monthYear.textContent = displayedMonth.toLocaleDateString(
             'id-ID',
-            { month: 'long', year: 'numeric' }
+            {
+                month: 'long',
+                year: 'numeric'
+            }
         );
 
         const firstDay = new Date(year, month, 1);
@@ -306,10 +520,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         for (let day = 1; day <= lastDay.getDate(); day++) {
+
             const date = new Date(year, month, day);
             const dateString = formatDate(date);
 
             const button = document.createElement('button');
+
             button.type = 'button';
             button.className = 'calendar-day w-100';
             button.textContent = day;
@@ -321,30 +537,39 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             button.addEventListener('click', function () {
+
                 bookingDate.value = dateString;
                 selectedSession.value = '';
                 submitBooking.disabled = true;
 
                 renderCalendar();
                 loadAvailability(dateString);
+
             });
 
             const col = document.createElement('div');
+
             col.className = 'col';
             col.appendChild(button);
 
             calendarDays.appendChild(col);
+
         }
     }
 
     async function loadAvailability(date) {
+
         sessionButtons.forEach(button => {
+
             button.disabled = true;
-            button.classList.remove('selected');
+            button.classList.remove('selected', 'full');
+
             button.querySelector('.session-status').textContent = 'Memuat...';
+
         });
 
         try {
+
             const response = await fetch(
                 `{{ route('booking.availability') }}?date=${encodeURIComponent(date)}`
             );
@@ -354,43 +579,66 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const data = await response.json();
+
             bookedSessions = data.booked;
 
             sessionButtons.forEach(button => {
+
                 const session = button.dataset.session;
                 const status = button.querySelector('.session-status');
 
                 if (bookedSessions.includes(session)) {
+
                     button.disabled = true;
+                    button.classList.add('full');
+
                     status.textContent = 'Sudah penuh';
+
                 } else {
+
                     button.disabled = false;
+                    button.classList.remove('full');
+
                     status.textContent = 'Tersedia';
+
                 }
+
             });
 
         } catch (error) {
+
             sessionButtons.forEach(button => {
+
                 button.disabled = true;
+
                 button.querySelector('.session-status').textContent =
                     'Gagal memuat';
+
             });
+
         }
     }
 
     sessionButtons.forEach(button => {
+
         button.addEventListener('click', function () {
+
             sessionButtons.forEach(item => {
                 item.classList.remove('selected');
             });
 
             button.classList.add('selected');
+
             selectedSession.value = button.dataset.session;
+
             submitBooking.disabled = false;
+
         });
+
     });
 
     document.getElementById('prevMonth').addEventListener('click', function () {
+
         const previous = new Date(
             displayedMonth.getFullYear(),
             displayedMonth.getMonth() - 1,
@@ -408,10 +656,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         displayedMonth = previous;
+
         renderCalendar();
+
     });
 
     document.getElementById('nextMonth').addEventListener('click', function () {
+
         displayedMonth = new Date(
             displayedMonth.getFullYear(),
             displayedMonth.getMonth() + 1,
@@ -419,9 +670,11 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         renderCalendar();
+
     });
 
     renderCalendar();
+
 });
 </script>
 

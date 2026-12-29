@@ -162,6 +162,92 @@
     </div>
 </section>
 
+
+<!-- PROMO EKSKLUSIF -->
+@if($promos->isNotEmpty())
+<section class="guest-section" style="background: #f2e8e3;">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <p class="section-subtitle mb-2">
+                Penawaran Spesial
+            </p>
+
+            <h2 class="section-heading display-5 mb-3">
+                Promo Eksklusif
+            </h2>
+
+            <p class="guest-description">
+                Nikmati penawaran istimewa untuk koleksi pilihan
+                dari Silhouette & Co.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            @foreach($promos as $promo)
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="card catalog-card">
+
+                        @if($promo->image)
+                            <img
+                                src="{{ asset('storage/' . $promo->image) }}"
+                                alt="{{ $promo->name }}"
+                                class="catalog-image"
+                            >
+                        @else
+                            <div class="catalog-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        @endif
+
+                        <div class="card-body p-4">
+
+                            <span class="badge rounded-pill mb-3"
+                                  style="background: #a47770; color: white;">
+                                Promo Spesial
+                            </span>
+
+                            <p class="small text-uppercase mb-2"
+                               style="color: #9b877d; letter-spacing: 1px;">
+                                {{ $promo->category }}
+                            </p>
+
+                            <h5 class="catalog-name mb-2">
+                                {{ $promo->name }}
+                            </h5>
+
+                            <p class="guest-description small mb-3">
+                                {{ \Illuminate\Support\Str::limit($promo->description, 90) }}
+                            </p>
+
+                            <p class="catalog-price mb-1">
+                                Rp {{ number_format((float) $promo->discount_price, 0, ',', '.') }}
+                            </p>
+
+                            <p class="small text-muted text-decoration-line-through mb-3">
+                                Rp {{ number_format((float) $promo->price, 0, ',', '.') }}
+                            </p>
+
+                            <a href="{{ route('catalog.show', $promo->id) }}"
+                               class="btn btn-brand w-100">
+                                Lihat Detail
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            @endforeach
+
+        </div>
+
+    </div>
+</section>
+@endif
+
+
 <!-- KATALOG -->
 <section class="guest-section">
     <div class="container">

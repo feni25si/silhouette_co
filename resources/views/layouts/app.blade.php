@@ -212,6 +212,14 @@
                             Ukuran Saya
                         </a>
                     </li>
+
+                    <!-- Pesanan Saya -->
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('customer.orders.*') ? 'active' : '' }}"
+                        href="{{ route('customer.orders.index') }}">
+                            Pesanan Saya
+                        </a>
+                    </li>
                     @endauth
 
                     <!-- Artikel -->

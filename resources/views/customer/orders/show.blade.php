@@ -330,47 +330,117 @@
                             </strong>
                         </div>
                     </div>
+                    
+                @php
+                    $dpPayment = $order->payments
+                        ->where('payment_type', 'dp')
+                        ->sortByDesc('id')
+                        ->first();
 
-                    @php
-                        $dpPayment = $order->payments
-                            ->where('payment_type', 'dp')
-                            ->sortByDesc('id')
-                            ->first();
-                    @endphp
+                    $remainingPayment = $order->payments
+                        ->where('payment_type', 'remaining')
+                        ->sortByDesc('id')
+                        ->first();
+                @endphp
 
-                    @if (!$dpPayment || $dpPayment->status === 'rejected')
+                {{-- STATUS PEMBAYARAN DP --}}
+                @if (!$dpPayment || $dpPayment->status === 'rejected')
 
-                        <div class="mt-4 p-3 rounded" style="background: #faf7f2;">
-                            @if ($dpPayment && $dpPayment->status === 'rejected')
+                    <div class="mt-4 p-3 rounded" style="background: #faf7f2;">
+
+                        @if ($dpPayment && $dpPayment->status === 'rejected')
+                            <p class="text-danger small mb-2">
+                                Pembayaran DP sebelumnya ditolak.
+                                Silakan kirim ulang bukti pembayaran.
+                            </p>
+                        @else
+                            <p class="small mb-2">
+                                Silakan lakukan pembayaran DP sebesar 50%.
+                            </p>
+                        @endif
+
+                        <a href="{{ route('customer.payments.create', ['orderId' => $order->id, 'type' => 'dp']) }}"
+                        class="btn w-100"
+                        style="background: #9b877d; color: white; padding: 12px; border-radius: 9px;">
+                            Bayar DP Sekarang
+                        </a>
+                    </div>
+
+                @elseif ($dpPayment->status === 'pending')
+
+                    <div class="alert alert-warning mt-4 mb-0">
+                        Bukti pembayaran DP sudah dikirim dan sedang menunggu verifikasi Admin.
+                    </div>
+
+                @elseif ($dpPayment->status === 'verified')
+
+                    <div class="alert alert-success mt-4">
+                        Pembayaran DP berhasil diverifikasi.
+                    </div>
+
+                    {{-- STATUS PELUNASAN --}}
+                    @if ((float) $order->remaining_amount <= 0)
+
+                        <div class="alert alert-success mb-0">
+                            Pesanan sudah lunas. Terima kasih telah berbelanja di Silhouette & Co.
+                        </div>
+
+                    @elseif (!$remainingPayment || $remainingPayment->status === 'rejected')
+
+                        <div class="mt-3 p-3 rounded" style="background: #faf7f2;">
+
+                            @if ($remainingPayment && $remainingPayment->status === 'rejected')
                                 <p class="text-danger small mb-2">
-                                    Pembayaran sebelumnya ditolak. Silakan kirim ulang bukti pembayaran.
+                                    Pembayaran pelunasan sebelumnya ditolak.
+                                    Silakan lakukan pembayaran kembali.
                                 </p>
                             @else
                                 <p class="small mb-2">
-                                    Silakan lakukan pembayaran DP sebesar 50%.
+                                    Silakan selesaikan sisa pembayaran pesananmu.
                                 </p>
                             @endif
 
-                            <a href="{{ route('customer.payments.create', $order->id) }}"
+                            <div class="fw-bold mb-3" style="color: #8d7067; font-size: 20px;">
+                                Rp{{ number_format($order->remaining_amount, 0, ',', '.') }}
+                            </div>
+
+                            <a href="{{ route('customer.payments.create', ['orderId' => $order->id, 'type' => 'remaining']) }}"
                             class="btn w-100"
                             style="background: #9b877d; color: white; padding: 12px; border-radius: 9px;">
-                                Bayar DP Sekarang
+                                Bayar Pelunasan
                             </a>
+
                         </div>
 
-                    @elseif ($dpPayment->status === 'pending')
+                    @elseif ($remainingPayment->status === 'pending')
 
-                        <div class="alert alert-warning mt-4 mb-0">
-                            Bukti pembayaran DP sudah dikirim dan sedang menunggu verifikasi Admin.
-                        </div>
+                        @if ($remainingPayment->payment_method === 'cash')
 
-                    @elseif ($dpPayment->status === 'verified')
+                            <div class="alert alert-warning mt-3 mb-0">
+                                Pilihan pembayaran tunai sudah dicatat.
+                                Silakan bayar saat mengambil pesanan di toko.
+                                Pembayaran akan dikonfirmasi oleh Admin setelah uang diterima.
+                            </div>
 
-                        <div class="alert alert-success mt-4 mb-0">
-                            Pembayaran DP berhasil diverifikasi.
+                        @else
+
+                            <div class="alert alert-warning mt-3 mb-0">
+                                Bukti pembayaran pelunasan sudah dikirim dan sedang menunggu verifikasi Admin.
+                            </div>
+
+                        @endif
+
+                    @elseif ($remainingPayment->status === 'verified')
+
+                        <div class="alert alert-success mt-3 mb-0">
+                            <strong>Pelunasan berhasil diverifikasi!</strong>
+                            <br>
+                            Pesananmu sudah lunas.
                         </div>
 
                     @endif
+
+                @endif
                 </div>
 
             </div>

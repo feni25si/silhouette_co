@@ -1,9 +1,14 @@
 
 @extends('layouts.app')
 
-@section('title', 'Pembayaran DP | Silhouette & Co.')
+@section('title', ($type === 'dp' ? 'Pembayaran DP' : 'Pelunasan') . ' | Silhouette & Co.')
 
 @section('content')
+
+@php
+    $isDp = $type === 'dp';
+    $amount = $isDp ? $order->dp_amount : $order->remaining_amount;
+@endphp
 
 <style>
     .payment-page {
@@ -37,7 +42,7 @@
         background: #faf7f2;
     }
 
-    .form-control, .form-select {
+    .form-control {
         border-radius: 9px;
         padding: 11px 13px;
     }
@@ -68,16 +73,23 @@
         </div>
 
         <div class="text-center mb-5">
-            <h2 class="payment-title">Pembayaran DP</h2>
+            <h2 class="payment-title">
+                {{ $isDp ? 'Pembayaran DP' : 'Pelunasan Pesanan' }}
+            </h2>
+
             <p class="text-muted">
-                Silakan lakukan pembayaran uang muka untuk pesananmu.
+                {{ $isDp
+                    ? 'Silakan lakukan pembayaran uang muka pesananmu.'
+                    : 'Silakan selesaikan sisa pembayaran pesananmu.' }}
             </p>
         </div>
 
         <div class="row g-4 justify-content-center">
 
+            {{-- Ringkasan --}}
             <div class="col-lg-5">
                 <div class="payment-card">
+
                     <h5 class="mb-4">Ringkasan Pembayaran</h5>
 
                     <p class="text-muted mb-1">Nomor Pesanan</p>
@@ -87,12 +99,14 @@
 
                     <div class="d-flex justify-content-between mb-3">
                         <span>Total Pesanan</span>
-                        <strong>Rp{{ number_format($order->total_amount, 0, ',', '.') }}</strong>
+                        <strong>
+                            Rp{{ number_format($order->total_amount, 0, ',', '.') }}
+                        </strong>
                     </div>
 
                     <div class="d-flex justify-content-between mb-3">
                         <span>DP (50%)</span>
-                        <strong style="color: #9b877d;">
+                        <strong>
                             Rp{{ number_format($order->dp_amount, 0, ',', '.') }}
                         </strong>
                     </div>
@@ -107,23 +121,28 @@
                     <hr>
 
                     <div class="d-flex justify-content-between">
-                        <strong>Jumlah yang Dibayar</strong>
+                        <strong>
+                            {{ $isDp ? 'Jumlah DP' : 'Jumlah Pelunasan' }}
+                        </strong>
+
                         <strong style="color: #9b877d; font-size: 20px;">
-                            Rp{{ number_format($order->dp_amount, 0, ',', '.') }}
+                            Rp{{ number_format($amount, 0, ',', '.') }}
                         </strong>
                     </div>
 
                     <div class="mt-4 p-3 rounded"
                          style="background: #faf7f2;">
                         <small class="text-muted">
-                            Pembayaran dilakukan dengan sistem DP 50%.
-                            Sisa pembayaran dilunasi sebelum pesanan
-                            diserahkan atau dikirim.
+                            {{ $isDp
+                                ? 'DP sebesar 50% dibayarkan melalui QRIS. Sisa pembayaran dilunasi setelah DP diverifikasi.'
+                                : 'Pelunasan harus diselesaikan sebelum pesanan diserahkan atau dikirim. Pembayaran tunai hanya tersedia untuk pengambilan di toko.' }}
                         </small>
                     </div>
+
                 </div>
             </div>
 
+            {{-- Formulir --}}
             <div class="col-lg-7">
                 <div class="payment-card">
 
@@ -135,79 +154,161 @@
 
                         @csrf
 
-                        
+                        <input type="hidden"
+                               name="payment_type"
+                               value="{{ $type }}">
+
+                        @if($isDp)
+
+                            <input type="hidden"
+                                   name="payment_method"
+                                   value="qris">
+
                             <div class="mb-4">
                                 <label class="form-label fw-semibold">
                                     Pembayaran DP melalui QRIS
                                 </label>
 
-                                <input type="hidden" name="payment_method" value="qris">
-
                                 <div class="text-center p-3 rounded"
-                                    style="background: #faf7f2; border: 1px solid #eee5df;">
+                                     style="background: #faf7f2; border: 1px solid #eee5df;">
 
                                     <img src="{{ asset('img/qris-silhouette.jpg') }}"
-                                        alt="QRIS Silhouette & Co."
-                                        class="img-fluid"
-                                        style="max-width: 350px; border-radius: 8px;">
+                                         alt="QRIS Silhouette & Co."
+                                         class="img-fluid"
+                                         style="max-width: 350px; border-radius: 8px;">
 
                                     <p class="fw-semibold mt-3 mb-1">
                                         Silhouette & Co.
                                     </p>
 
                                     <p class="text-muted small mb-0">
-                                        Silakan scan QRIS di atas untuk membayar DP pesanan.
+                                        Scan QRIS di atas untuk membayar DP.
                                     </p>
-                                </div>
-
-                                <div class="mt-3 p-3 rounded"
-                                    style="background: #faf3f0;">
-
-                                    <div class="text-muted small">
-                                        Nominal pembayaran DP
-                                    </div>
-
-                                    <div class="fw-bold"
-                                        style="font-size: 23px; color: #8d7067;">
-                                        Rp{{ number_format($order->dp_amount, 0, ',', '.') }}
-                                    </div>
                                 </div>
                             </div>
 
+                        @else
 
-                            @error('payment_method')
-                                <div class="text-danger small mt-2">{{ $message }}</div>
-                            @enderror
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold mb-3">
+                                    Pilih Metode Pelunasan
+                                </label>
+
+                                <div class="d-flex flex-column gap-3">
+
+                                    <label class="payment-option">
+                                        <input type="radio"
+                                               name="payment_method"
+                                               value="qris"
+                                               class="form-check-input me-2"
+                                               {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}>
+
+                                        <strong>QRIS</strong>
+                                        <div class="small text-muted ms-4">
+                                            Bayar melalui QRIS dan unggah bukti pembayaran.
+                                        </div>
+                                    </label>
+
+                                    @if($order->shipping_method === 'pickup')
+                                        <label class="payment-option">
+                                            <input type="radio"
+                                                   name="payment_method"
+                                                   value="cash"
+                                                   class="form-check-input me-2"
+                                                   {{ old('payment_method') === 'cash' ? 'checked' : '' }}>
+
+                                            <strong>Tunai di Toko</strong>
+                                            <div class="small text-muted ms-4">
+                                                Bayar langsung saat mengambil pesanan.
+                                            </div>
+                                        </label>
+                                    @endif
+
+                                </div>
+
+                                @error('payment_method')
+                                    <div class="text-danger small mt-2">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+
+                        @endif
+
+                        {{-- QRIS --}}
+                        <div id="qrisSection"
+                             class="{{ !$isDp && old('payment_method', 'qris') !== 'qris' ? 'd-none' : '' }}">
+
+                            @if(!$isDp)
+                                <div class="text-center p-3 rounded mb-3"
+                                     style="background: #faf7f2; border: 1px solid #eee5df;">
+
+                                    <img src="{{ asset('img/qris-silhouette.jpg') }}"
+                                         alt="QRIS Silhouette & Co."
+                                         class="img-fluid"
+                                         style="max-width: 350px; border-radius: 8px;">
+
+                                    <p class="fw-semibold mt-3 mb-1">
+                                        Silhouette & Co.
+                                    </p>
+
+                                    <p class="text-muted small mb-0">
+                                        Scan QRIS untuk melunasi pesanan.
+                                    </p>
+                                </div>
+                            @endif
+
+                            <div class="p-3 rounded mb-3"
+                                 style="background: #faf3f0;">
+
+                                <div class="text-muted small">
+                                    Nominal yang harus dibayar
+                                </div>
+
+                                <div class="fw-bold"
+                                     style="font-size: 23px; color: #8d7067;">
+                                    Rp{{ number_format($amount, 0, ',', '.') }}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    Upload Bukti Pembayaran
+                                </label>
+
+                                <input type="file"
+                                       name="proof_image"
+                                       id="proofImage"
+                                       class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       {{ $isDp || old('payment_method', 'qris') === 'qris' ? 'required' : '' }}>
+
+                                <small class="text-muted">
+                                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.
+                                </small>
+
+                                @error('proof_image')
+                                    <div class="text-danger small mt-2">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+
                         </div>
 
-                        <div class="alert alert-light border">
-                            <strong>Informasi Pembayaran</strong>
-                            <p class="small text-muted mb-0 mt-2">
-                                Informasi rekening bank dan kode QRIS
-                                akan diberikan oleh pihak Silhouette & Co.
-                                sebelum pembayaran dilakukan.
-                            </p>
-                        </div>
+                        {{-- Tunai --}}
+                        <div id="cashSection"
+                             class="{{ $isDp || old('payment_method') !== 'cash' ? 'd-none' : '' }}">
 
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">
-                                Upload Bukti Pembayaran
-                            </label>
+                            <div class="alert alert-light border">
+                                <strong>Pembayaran Tunai di Toko</strong>
+                                <p class="small text-muted mb-0 mt-2">
+                                    Kamu tidak perlu melakukan transfer atau mengunggah bukti pembayaran.
+                                    Silakan lakukan pembayaran tunai ketika mengambil pesanan di toko.
+                                    Pembayaran akan dicatat dan diverifikasi oleh Admin.
+                                </p>
+                            </div>
 
-                            <input type="file"
-                                   name="proof_image"
-                                   class="form-control"
-                                   accept="image/jpeg,image/png,image/webp"
-                                   required>
-
-                            <small class="text-muted">
-                                Format JPG, JPEG, PNG, atau WEBP.
-                                Maksimal 2 MB.
-                            </small>
-
-                            @error('proof_image')
-                                <div class="text-danger small mt-2">{{ $message }}</div>
-                            @enderror
                         </div>
 
                         <div class="mb-4">
@@ -221,13 +322,15 @@
                                       placeholder="Tambahkan catatan jika diperlukan">{{ old('notes') }}</textarea>
 
                             @error('notes')
-                                <div class="text-danger small mt-2">{{ $message }}</div>
+                                <div class="text-danger small mt-2">
+                                    {{ $message }}
+                                </div>
                             @enderror
                         </div>
 
                         <button type="submit"
                                 class="btn btn-payment w-100">
-                            Kirim Bukti Pembayaran
+                            {{ $isDp ? 'Kirim Bukti Pembayaran DP' : 'Konfirmasi Pelunasan' }}
                         </button>
 
                     </form>
@@ -238,5 +341,40 @@
     </div>
 </section>
 
-@endsection
+@if(!$isDp)
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const methods = document.querySelectorAll('input[name="payment_method"]');
+        const qrisSection = document.getElementById('qrisSection');
+        const cashSection = document.getElementById('cashSection');
+        const proofImage = document.getElementById('proofImage');
 
+        function updatePaymentMethod() {
+            const selected = document.querySelector('input[name="payment_method"]:checked');
+
+            if (!selected) return;
+
+            const isQris = selected.value === 'qris';
+
+            qrisSection.classList.toggle('d-none', !isQris);
+            cashSection.classList.toggle('d-none', isQris);
+
+            if (proofImage) {
+                proofImage.required = isQris;
+
+                if (!isQris) {
+                    proofImage.value = '';
+                }
+            }
+        }
+
+        methods.forEach(function (method) {
+            method.addEventListener('change', updatePaymentMethod);
+        });
+
+        updatePaymentMethod();
+    });
+</script>
+@endif
+
+@endsection

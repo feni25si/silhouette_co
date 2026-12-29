@@ -12,7 +12,12 @@ class BookingController extends Controller
     // Menampilkan halaman booking
     public function index()
     {
-        return view('booking.index');
+        $bookings = auth()->user()
+        ->bookings()
+        ->latest()
+        ->get();
+
+    return view('booking.index', compact('bookings'));
     }
 
     // Mengecek sesi yang masih dipesan
@@ -35,7 +40,7 @@ class BookingController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'booking_type' => 'required|in:custom_order,bulk_order',
+            'booking_type' => 'required|in:custom_order',
             'booking_date' => 'required|date_format:Y-m-d|after_or_equal:today',
             'session' => 'required|in:pagi,siang,sore',
             'notes' => 'nullable|string|max:1000',
@@ -88,5 +93,26 @@ class BookingController extends Controller
         return redirect()
             ->route('booking.index')
             ->with('success', 'Booking berhasil dikirim! Menunggu konfirmasi admin.');
+    }
+
+    public function cancel($bookingId)
+    {
+        $booking = auth()->user()
+            ->bookings()
+            ->findOrFail($bookingId);
+
+        if ($booking->status !== 'pending') {
+            return redirect()->route('booking.index')
+                ->with('error', 'Booking yang sudah dikonfirmasi tidak dapat dibatalkan.');
+        }
+
+        $booking->update([
+            'status' => 'cancelled',
+            'active_slot_key' => null,
+            'active_user_id' => null,
+        ]);
+
+        return redirect()->route('booking.index')
+            ->with('success', 'Booking berhasil dibatalkan.');
     }
 }
