@@ -537,12 +537,24 @@
 
                     <div class="detail-note mb-3">
                         Layanan Custom Tailoring memerlukan konsultasi terlebih dahulu.
+                        Kamu dapat berkonsultasi melalui WhatsApp atau datang langsung
+                        ke Silhouette & Co. dengan melakukan booking kunjungan.
                     </div>
 
-                    <a href="{{ route('booking.index') }}"
-                       class="btn-add-cart d-block text-center text-decoration-none">
-                        Konsultasi Jahit
-                    </a>
+                    <div class="d-grid gap-2">
+                        <button type="button"
+                                class="btn-add-cart"
+                                onclick="alert('Silakan hubungi WhatsApp Silhouette & Co. untuk konsultasi.')">
+                            <i class="bi bi-whatsapp me-2"></i>
+                            Konsultasi melalui WhatsApp
+                        </button>
+
+                        <a href="{{ route('booking.index') }}"
+                        class="btn-add-cart d-block text-center text-decoration-none">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Booking Kunjungan
+                        </a>
+                    </div>
 
                 @endif
 

@@ -130,12 +130,12 @@
             <div class="col-lg-7">
 
                 <p class="welcome-text text-uppercase mb-3">
-                    Welcome to Silhouette & Co.
+                    Selamat Datang di Silhouette & Co.
                 </p>
 
                 <h1 class="mb-4">
-                    Your Style,<br>
-                    Our Craftsmanship.
+                    Gayamu,<br>
+                    Keahlian Kami.
                 </h1>
 
                 <p class="mb-4">
@@ -148,7 +148,7 @@
                 <div class="d-flex flex-wrap gap-3">
                     <a href="{{ route('catalog.index') }}"
                        class="btn btn-brand">
-                        Explore Our Collections
+                        Jelajahi Koleksi Kami
                     </a>
 
                     <a href="{{ route('register') }}"
@@ -254,11 +254,11 @@
 
         <div class="text-center mb-5">
             <p class="section-subtitle mb-2">
-                Our Collections
+                Koleksi Kami
             </p>
 
             <h2 class="section-heading display-5 mb-3">
-                Discover Our Collections
+                Temukan Koleksi Kami
             </h2>
 
             <p class="guest-description">
@@ -354,11 +354,11 @@
             <div class="col-lg-8">
 
                 <p class="section-subtitle mb-2">
-                    About Us
+                    Tentang Kami
                 </p>
 
                 <h2 class="section-heading display-5 mb-4">
-                    Crafted with Care, Made for You.
+                    Dibuat dengan Sepenuh Hati, Khusus Untuk Kamu.
                 </h2>
 
                 <p class="guest-description">
@@ -378,11 +378,11 @@
     <div class="container text-center">
 
         <p class="section-subtitle mb-2">
-            Personal Experience
+            Pengalaman Personal
         </p>
 
         <h2 class="section-heading display-5 mb-3">
-            Let's Create Something Beautiful.
+            Mari Wujudkan Pakaian Impianmu.
         </h2>
 
         <p class="guest-description mb-4">

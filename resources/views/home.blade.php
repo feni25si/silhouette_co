@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Home | Silhouette & Co.')
+@section('title', 'Beranda | Silhouette & Co.')
 
 @section('content')
 
@@ -10,13 +10,12 @@
     <div class="container py-5 text-center">
 
         <p class="text-uppercase small mb-3">
-            Welcome to Silhouette & Co.
+            Selamat Datang di Silhouette & Co.
         </p>
 
         <h1 class="display-3 mb-4"
             style="font-family: 'Playfair Display', serif;">
-            Your Style,<br>
-            Our Craftsmanship.
+            Gayamu,<br>Keahlian Kami.
         </h1>
 
         <p class="lead mb-4">
@@ -25,7 +24,7 @@
         </p>
 
         <a href="/katalog" class="btn btn-brand">
-            Explore Our Collections
+            Jelajahi Koleksi Kami
         </a>
 
     </div>
