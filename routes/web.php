@@ -18,6 +18,8 @@ use App\Http\Controllers\Customer\PaymentController;
 use App\Models\Catalog;
 use App\Http\Controllers\Customer\NotificationController;
 use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -64,11 +66,6 @@ Route::get('/katalog', [CustomerCatalogController::class, 'index'])
 // Detail katalog pelanggan
 Route::get('/katalog/{catalog}', [CustomerCatalogController::class, 'show'])
     ->name('catalog.show');
-
-// Kelola katalog oleh Admin
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('catalogs', AdminCatalogController::class);
-});
 
 // Profil Ukuran Pelanggan
 Route::middleware('auth')->group(function () {
@@ -201,3 +198,26 @@ Route::middleware('auth')->group(function () {
     Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])
         ->name('customer.reviews.destroy');
 });   
+
+// Admin
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        // Dashboard Admin
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // Manajemen Katalog
+        Route::resource('catalogs', AdminCatalogController::class);
+
+        Route::get('/orders', [AdminOrderController::class, 'index'])
+            ->name('orders.index');
+
+        Route::get('/orders/{id}', [AdminOrderController::class, 'show'])
+            ->name('orders.show');
+
+        Route::patch('/orders/{id}/status', [AdminOrderController::class, 'update'])
+            ->name('orders.update');
+    });

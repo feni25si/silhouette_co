@@ -184,13 +184,14 @@
 
 <body class="d-flex flex-column min-vh-100">
 
+    
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top border-bottom">
         <div class="container py-2">
 
             <!-- Brand -->
             <a class="navbar-brand brand-name"
-               href="{{ auth()->check() ? route('home') : route('dashboard') }}">
+            href="{{ request()->routeIs('dashboard') ? route('dashboard') : (auth()->check() ? route('home') : route('dashboard')) }}">
                 Silhouette & Co.
             </a>
 
@@ -201,18 +202,16 @@
                 aria-controls="navbarContent"
                 aria-expanded="false"
                 aria-label="Toggle navigation">
-
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarContent">
-
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
                     <!-- Home -->
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('home', 'dashboard') ? 'active' : '' }}"
-                        href="{{ auth()->check() ? route('home') : route('dashboard') }}">
+                        href="{{ request()->routeIs('dashboard') ? route('dashboard') : (auth()->check() ? route('home') : route('dashboard')) }}">
                             Home
                         </a>
                     </li>
@@ -225,23 +224,22 @@
                         </a>
                     </li>
 
-                    <!-- Menu khusus Customer -->
-                    @auth
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('customer.ukuran.*') ? 'active' : '' }}"
-                        href="{{ route('customer.ukuran.index') }}">
-                            Ukuran Saya
-                        </a>
-                    </li>
+                    <!-- Menu Customer -->
+                    @if(auth()->check() && !request()->routeIs('dashboard'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('customer.ukuran.*') ? 'active' : '' }}"
+                            href="{{ route('customer.ukuran.index') }}">
+                                Ukuran Saya
+                            </a>
+                        </li>
 
-                    <!-- Pesanan Saya -->
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('customer.orders.*') ? 'active' : '' }}"
-                        href="{{ route('customer.orders.index') }}">
-                            Pesanan Saya
-                        </a>
-                    </li>
-                    @endauth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('customer.orders.*') ? 'active' : '' }}"
+                            href="{{ route('customer.orders.index') }}">
+                                Pesanan Saya
+                            </a>
+                        </li>
+                    @endif
 
                     <!-- Artikel -->
                     <li class="nav-item">
@@ -251,25 +249,31 @@
                         </a>
                     </li>
 
+                    <!-- Tentang Kami -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                        href="{{ request()->routeIs('dashboard') ? '#tentang-kami' : route('dashboard') . '#tentang-kami' }}">
+                            Tentang Kami
+                        </a>
+                    </li>
+
                     <!-- Menu Guest -->
-                    @guest
+                    @if(!auth()->check() || request()->routeIs('dashboard'))
                         <li class="nav-item ms-lg-3">
-                            <a href="{{ route('login') }}"
-                            class="btn btn-outline-login">
+                            <a href="{{ route('login') }}" class="btn btn-outline-login">
                                 Login
                             </a>
                         </li>
 
                         <li class="nav-item ms-lg-2">
-                            <a href="{{ route('register') }}"
-                            class="btn btn-brand">
+                            <a href="{{ route('register') }}" class="btn btn-brand">
                                 Daftar
                             </a>
                         </li>
-                    @endguest
+                    @endif
 
                     <!-- Menu Customer -->
-                    @auth
+                    @if(auth()->check() && !request()->routeIs('dashboard'))
                         <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
 
                             <!-- Notifikasi -->
@@ -299,21 +303,22 @@
                                 <i class="bi bi-bag"></i>
                             </a>
 
-                            <!-- Profile -->
+                            <!-- Profil -->
                             <a href="{{ route('customer.profile') }}"
-                               class="navbar-icon"
-                               aria-label="Profil Saya"
-                               title="Profil Saya">
+                            class="navbar-icon"
+                            aria-label="Profil Saya"
+                            title="Profil Saya">
                                 <i class="bi bi-person-circle"></i>
                             </a>
 
                         </li>
-                    @endauth
+                    @endif
 
                 </ul>
             </div>
         </div>
     </nav>
+
 
     <!-- Konten Halaman -->
     <main class="flex-grow-1">
@@ -342,6 +347,57 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     @stack('scripts')
+
+
+    <!-- FLOATING WHATSAPP BUTTON -->
+    <a href="https://wa.me/6283168248624?text=Halo%20Silhouette%20%26%20Co.%2C%20saya%20ingin%20bertanya%20mengenai%20layanan%20Anda."
+    class="floating-whatsapp"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Hubungi Silhouette & Co. melalui WhatsApp"
+    title="Hubungi kami melalui WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <style>
+        .floating-whatsapp {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #25D366;
+            color: #fff;
+            font-size: 32px;
+            border-radius: 50%;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+
+        .floating-whatsapp:hover {
+            background: #1ebe5d;
+            color: #fff;
+            transform: translateY(-5px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        @media (max-width: 576px) {
+            .floating-whatsapp {
+                width: 52px;
+                height: 52px;
+                right: 18px;
+                bottom: 18px;
+                font-size: 29px;
+            }
+        }
+    </style>
+    </body>
+    </html>
 
 </body>
 </html>

@@ -31,6 +31,7 @@ class AuthController extends Controller
             'phone' => $validated['phone'],
             'address' => $validated['address'],
             'password' => $validated['password'],
+            'role' => 'customer',
         ]);
 
         return redirect()
@@ -44,6 +45,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    
     // Proses Login
     public function authenticate(Request $request)
     {
@@ -54,6 +56,12 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
+            if (Auth::user()->role === 'admin') {
+                return redirect()
+                    ->intended(route('admin.dashboard'))
+                    ->with('success', 'Berhasil login sebagai Admin.');
+            }
 
             return redirect()
                 ->intended(route('home'))
@@ -66,6 +74,7 @@ class AuthController extends Controller
             ])
             ->onlyInput('email');
     }
+
 
     // Halaman Reset Password
     public function resetPasswordForm()

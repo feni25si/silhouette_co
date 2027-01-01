@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class PaymentController extends Controller
@@ -75,7 +74,7 @@ class PaymentController extends Controller
 
         $validated = $request->validate([
             'payment_type' => ['required', 'in:dp,remaining'],
-            'payment_method' => ['required', 'string'],
+            'payment_method' => ['required', 'in:qris,cash'],
             'proof_image' => [
                 'nullable',
                 'required_if:payment_method,qris',

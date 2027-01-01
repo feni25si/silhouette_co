@@ -347,31 +347,112 @@
     </div>
 </section>
 
-<!-- TENTANG KAMI -->
-<section class="guest-section" style="background: #eee5df;">
-    <div class="container">
-        <div class="row justify-content-center text-center">
-            <div class="col-lg-8">
 
-                <p class="section-subtitle mb-2">
-                    Tentang Kami
+<!-- TENTANG KAMI -->
+<section id="tentang-kami" class="guest-section" style="background: #eee5df;">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+
+            <!-- Ilustrasi / foto -->
+            <div class="col-lg-5">
+                <div class="position-relative">
+                    <img
+                        src="{{ asset('img/dashboard/bgg.jpg') }}"
+                        alt="Silhouette & Co."
+                        class="img-fluid rounded-4 shadow-sm"
+                        style="width: 100%; height: 420px; object-fit: cover;"
+                    >
+                    <div class="position-absolute bottom-0 start-0 m-3 p-3 rounded-3"
+                         style="background: rgba(250,247,242,.94);">
+                        <p class="mb-1 small text-uppercase"
+                           style="letter-spacing: 2px; color: #9b877d;">
+                            Silhouette & Co.
+                        </p>
+                        <p class="mb-0"
+                           style="font-family: 'Playfair Display', serif; color: #39332f;">
+                            Crafted with care, made for you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deskripsi -->
+            <div class="col-lg-7">
+                <p class="text-uppercase small mb-2"
+                   style="letter-spacing: 3px; color: #9b877d;">
+                    Mengenal Kami Lebih Dekat
                 </p>
 
-                <h2 class="section-heading display-5 mb-4">
-                    Dibuat dengan Sepenuh Hati, Khusus Untuk Kamu.
+                <h2 class="mb-4"
+                    style="font-family: 'Playfair Display', serif; color: #39332f;">
+                    Tentang Silhouette & Co.
                 </h2>
 
-                <p class="guest-description">
-                    Silhouette & Co. hadir untuk membantu mewujudkan
-                    pakaian yang sesuai dengan gaya, kebutuhan, dan
-                    ukuran personal. Kami percaya bahwa setiap detail
-                    jahitan memiliki cerita dan keistimewaannya sendiri.
+                <p class="mb-3" style="line-height: 1.9; color: #62564f;">
+                    Silhouette & Co. hadir sebagai ruang bagi setiap individu
+                    untuk mengekspresikan gaya dan kepribadian melalui busana.
+                    Kami percaya bahwa pakaian bukan sekadar sesuatu yang
+                    dikenakan, tetapi juga bagian dari cara seseorang
+                    menunjukkan dirinya.
                 </p>
 
+                <p class="mb-4" style="line-height: 1.9; color: #62564f;">
+                    Melalui pilihan desain yang elegan dan layanan jahit
+                    yang dapat disesuaikan, kami ingin membantu pelanggan
+                    menemukan busana yang terasa nyaman, sesuai kebutuhan,
+                    dan mencerminkan karakter masing-masing.
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100"
+                             style="background: rgba(255,255,255,.55);">
+                            <h5 style="font-family: 'Playfair Display', serif; color: #39332f;">
+                                Ready Design
+                            </h5>
+                            <p class="small mb-0" style="line-height: 1.8; color: #62564f;">
+                                Pilihan desain busana yang telah tersedia
+                                dan dapat dipesan melalui sistem pre-order.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100"
+                             style="background: rgba(255,255,255,.55);">
+                            <h5 style="font-family: 'Playfair Display', serif; color: #39332f;">
+                                Custom Tailoring
+                            </h5>
+                            <p class="small mb-0" style="line-height: 1.8; color: #62564f;">
+                                Layanan konsultasi untuk mewujudkan busana
+                                sesuai keinginan dan kebutuhan pelanggan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="mb-2"
+                    style="font-family: 'Playfair Display', serif; color: #39332f;">
+                    Komitmen Kami
+                </h5>
+
+                <p class="mb-4" style="line-height: 1.9; color: #62564f;">
+                    Kami mengutamakan perhatian terhadap detail, kenyamanan,
+                    dan kebutuhan pelanggan dalam setiap proses pemesanan.
+                    Karena setiap orang memiliki cerita dan gaya tersendiri,
+                    setiap busana layak dibuat dengan penuh perhatian.
+                </p>
+
+                <a href="{{ route('catalog.index') }}"
+                   class="btn px-4 py-2 rounded-pill"
+                   style="background: #9b877d; color: white;">
+                    Jelajahi Koleksi
+                </a>
             </div>
         </div>
     </div>
 </section>
+
 
 <!-- BOOKING -->
 <section class="guest-section">
