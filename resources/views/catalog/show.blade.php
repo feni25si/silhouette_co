@@ -570,6 +570,364 @@
     </div>
 </div>
 
+{{-- ULASAN PRODUK --}}
+<section class="container my-5">
+    <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm">
+
+        <div class="mb-4">
+            <h2 style="font-family:'Playfair Display',serif; color:#39332f;">
+                Ulasan Pelanggan
+            </h2>
+
+            <p class="text-muted mb-2">
+                Lihat pengalaman pelanggan yang telah memesan produk ini.
+            </p>
+
+            <div class="d-flex align-items-center gap-2">
+                <span style="font-size:28px; color:#c49a55;">
+                    ★
+                </span>
+
+                <strong style="font-size:25px; color:#39332f;">
+                    {{ number_format($averageRating, 1) }}
+                </strong>
+
+                <span class="text-muted">
+                    dari {{ $reviewCount }} ulasan
+                </span>
+            </div>
+        </div>
+
+        <hr style="border-color:#eadfd9;">
+
+        {{-- FORM ULASAN UNTUK ITEM PESANAN YANG SELESAI --}}
+        @auth
+            @if($eligibleOrderItems->isNotEmpty())
+                <div class="mb-4">
+                    <h5 style="color:#39332f;">Berikan Ulasanmu</h5>
+
+                    <p class="small text-muted">
+                        Terima kasih telah memesan produk ini.
+                        Bagikan pengalamanmu kepada pelanggan lainnya.
+                    </p>
+
+                    @foreach($eligibleOrderItems as $item)
+                        <form
+                            action="{{ route('customer.reviews.store') }}"
+                            method="POST"
+                            class="p-3 mb-3 rounded-3"
+                            style="background:#faf7f3;">
+
+                            @csrf
+
+                            <input
+                                type="hidden"
+                                name="order_item_id"
+                                value="{{ $item->id }}">
+
+                            <p class="small text-muted mb-3">
+                                Nomor pesanan: {{ $item->order->order_number }}
+                            </p>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    Berikan Rating
+                                </label>
+
+                                <select
+                                    name="rating"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">-- Pilih Rating --</option>
+                                    <option value="5">★★★★★ - Sangat Baik</option>
+                                    <option value="4">★★★★ - Baik</option>
+                                    <option value="3">★★★ - Cukup</option>
+                                    <option value="2">★★ - Kurang</option>
+                                    <option value="1">★ - Sangat Kurang</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    Komentar
+                                </label>
+
+                                <textarea
+                                    name="comment"
+                                    class="form-control"
+                                    rows="3"
+                                    maxlength="1000"
+                                    placeholder="Ceritakan pengalamanmu menggunakan produk ini...">{{ old('comment') }}</textarea>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn"
+                                style="background:#d9b9b3; color:#39332f;">
+                                Kirim Ulasan
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+
+                <hr style="border-color:#eadfd9;">
+            @endif
+        @else
+            <div class="alert mb-4" style="background:#f8efec; color:#74675f;">
+                Silakan
+                <a href="{{ route('login') }}" style="color:#9b8178;">
+                    login
+                </a>
+                    Kamu dapat memberikan ulasan setelah pesanan produk ini selesai.
+            </div>
+        @endauth
+
+        {{-- DAFTAR ULASAN --}}
+        
+{{-- ULASAN PRODUK --}}
+<section class="container my-5">
+    <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm">
+
+        {{-- PESAN BERHASIL / ERROR --}}
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        {{-- HEADER ULASAN --}}
+        <div class="mb-4">
+            <h2 style="font-family:'Playfair Display',serif; color:#39332f;">
+                Ulasan Pelanggan
+            </h2>
+
+            <p class="text-muted mb-2">
+                Lihat pengalaman pelanggan yang telah memesan produk ini.
+            </p>
+
+            <div class="d-flex align-items-center gap-2">
+                <span style="font-size:28px; color:#c49a55;">★</span>
+
+                <strong style="font-size:25px; color:#39332f;">
+                    {{ number_format($averageRating, 1) }}
+                </strong>
+
+                <span class="text-muted">
+                    dari {{ $reviewCount }} ulasan
+                </span>
+            </div>
+        </div>
+
+        <hr style="border-color:#eadfd9;">
+
+        {{-- FORM ULASAN --}}
+        @auth
+            @if($eligibleOrderItems->isNotEmpty())
+                <div class="mb-4">
+                    <h5 style="color:#39332f;">Berikan Ulasanmu</h5>
+
+                    <p class="small text-muted">
+                        Bagikan pengalamanmu kepada pelanggan lainnya.
+                    </p>
+
+                    @foreach($eligibleOrderItems as $item)
+                        <form
+                            action="{{ route('customer.reviews.store') }}"
+                            method="POST"
+                            class="p-3 mb-3 rounded-3"
+                            style="background:#faf7f3;">
+
+                            @csrf
+
+                            <input
+                                type="hidden"
+                                name="order_item_id"
+                                value="{{ $item->id }}">
+
+                            <p class="small text-muted mb-3">
+                                Nomor pesanan: {{ $item->order->order_number }}
+                            </p>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    Berikan Rating
+                                </label>
+
+                                <select name="rating" class="form-select" required>
+                                    <option value="">-- Pilih Rating --</option>
+                                    <option value="5">★★★★★ - Sangat Baik</option>
+                                    <option value="4">★★★★ - Baik</option>
+                                    <option value="3">★★★ - Cukup</option>
+                                    <option value="2">★★ - Kurang</option>
+                                    <option value="1">★ - Sangat Kurang</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    Komentar
+                                </label>
+
+                                <textarea
+                                    name="comment"
+                                    class="form-control"
+                                    rows="3"
+                                    maxlength="1000"
+                                    placeholder="Ceritakan pengalamanmu menggunakan produk ini...">{{ old('comment') }}</textarea>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn"
+                                style="background:#d9b9b3; color:#39332f;">
+                                Kirim Ulasan
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+
+                <hr style="border-color:#eadfd9;">
+            @else
+                <div class="detail-note mb-4">
+                    Kamu dapat memberikan ulasan setelah pesanan produk ini selesai.
+                </div>
+            @endif
+
+        @else
+            <div class="alert mb-4" style="background:#f8efec; color:#74675f;">
+                Silakan
+                <a href="{{ route('login') }}" style="color:#9b8178;">
+                    login
+                </a>
+                untuk memberikan ulasan setelah pesananmu selesai.
+            </div>
+        @endauth
+
+        {{-- DAFTAR ULASAN --}}
+        @forelse($reviews as $review)
+            <div class="py-4 border-bottom">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <strong style="color:#39332f;">
+                            {{ $review->user->name ?? 'Pelanggan' }}
+                        </strong>
+
+                        <div style="color:#c49a55; font-size:18px;">
+                            {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        {{ $review->created_at->format('d M Y') }}
+                    </small>
+                </div>
+
+                @if($review->comment)
+                    <p class="mt-3 mb-2" style="color:#74675f;">
+                        {{ $review->comment }}
+                    </p>
+                @endif
+
+                {{-- EDIT DAN HAPUS ULASAN MILIK SENDIRI --}}
+                @auth
+                    @if($review->user_id === auth()->id())
+                        <div class="mt-3">
+
+                            <form
+                                action="{{ route('customer.reviews.update', $review->id) }}"
+                                method="POST"
+                                class="mb-2">
+
+                                @csrf
+                                @method('PUT')
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Ubah Rating
+                                    </label>
+
+                                    <select name="rating" class="form-select form-select-sm">
+                                        @for($i = 5; $i >= 1; $i--)
+                                            <option
+                                                value="{{ $i }}"
+                                                {{ $review->rating == $i ? 'selected' : '' }}>
+                                                {{ $i }} Bintang
+                                            </option>
+                                        @endfor
+                                    </select>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Ubah Komentar
+                                    </label>
+
+                                    <textarea
+                                        name="comment"
+                                        class="form-control form-control-sm"
+                                        rows="2"
+                                        maxlength="1000">{{ $review->comment }}</textarea>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm"
+                                    style="background:#d9b9b3; color:#39332f;">
+                                    Simpan Perubahan
+                                </button>
+                            </form>
+
+                            <form
+                                action="{{ route('customer.reviews.destroy', $review->id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus ulasan ini?')">
+
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Hapus Ulasan
+                                </button>
+                            </form>
+
+                        </div>
+                    @endif
+                @endauth
+
+            </div>
+
+        @empty
+            <div class="text-center py-5">
+                <i class="bi bi-chat-square-heart"
+                   style="font-size:40px; color:#d9b9b3;"></i>
+
+                <h5 class="mt-3" style="color:#39332f;">
+                    Belum Ada Ulasan
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Jadilah pelanggan pertama yang memberikan ulasan untuk produk ini.
+                </p>
+            </div>
+        @endforelse
+
+    </div>
+</section>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const sizeOptions = document.querySelectorAll('input[name="size_type"]');

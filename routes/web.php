@@ -16,6 +16,8 @@ use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Models\Catalog;
+use App\Http\Controllers\Customer\NotificationController;
+use App\Http\Controllers\Customer\ReviewController;
 
 // Halaman bawaan Laravel
 Route::get('/', function () {
@@ -176,4 +178,26 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/pesanan-saya/{orderId}/pembayaran', [PaymentController::class, 'store'])
         ->name('customer.payments.store');
+
+        // Notifikasi Pelanggan
+    Route::get('/notifikasi', [NotificationController::class, 'index'])
+        ->name('customer.notifications.index');
+
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])
+        ->name('customer.notifications.readAll');
+
+    Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])
+        ->name('customer.notifications.read');
 });
+
+Route::middleware('auth')->group(function () {
+    // Ulasan Produk
+    Route::post('/ulasan', [ReviewController::class, 'store'])
+        ->name('customer.reviews.store');
+
+    Route::put('/ulasan/{review}', [ReviewController::class, 'update'])
+        ->name('customer.reviews.update');
+
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])
+        ->name('customer.reviews.destroy');
+});   

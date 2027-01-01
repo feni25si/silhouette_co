@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Catalog;
 use Illuminate\Http\Request;
+use App\Models\OrderItem;
 
 class CatalogController extends Controller
 {
@@ -95,14 +96,44 @@ class CatalogController extends Controller
         $catalog->load([
             'colors',
             'sizeCharts',
-            'measurements'
+            'measurements',
         ]);
 
-        // Ambil profil ukuran milik pelanggan yang sedang login
         $profiles = auth()->check()
             ? auth()->user()->measurementProfiles()->latest()->get()
             : collect();
 
-        return view('catalog.show', compact('catalog', 'profiles'));
+        // Mengambil ulasan produk.
+        $reviews = $catalog->reviews()
+            ->with('user')
+            ->latest()
+            ->get();
+
+        $reviewCount = $reviews->count();
+
+        $averageRating = $reviewCount > 0
+            ? $reviews->avg('rating')
+            : 0;
+
+        // Item pesanan selesai milik pelanggan yang belum diberi ulasan.
+        $eligibleOrderItems = auth()->check()
+            ? OrderItem::with('order')
+                ->where('catalog_id', $catalog->id)
+                ->whereHas('order', function ($query) {
+                    $query->where('user_id', auth()->id())
+                        ->where('order_status', 'completed');
+                })
+                ->whereDoesntHave('reviews')
+                ->get()
+            : collect();
+
+        return view('catalog.show', compact(
+            'catalog',
+            'profiles',
+            'reviews',
+            'reviewCount',
+            'averageRating',
+            'eligibleOrderItems'
+        ));
     }
 }

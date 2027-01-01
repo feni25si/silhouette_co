@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Review;
 
 class Catalog extends Model
 {
@@ -55,5 +56,10 @@ class Catalog extends Model
     public function measurements(): HasMany
     {
         return $this->hasMany(CatalogMeasurement::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 }

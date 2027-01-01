@@ -69,6 +69,27 @@
             transform: translateY(-2px);
         }
 
+        .navbar-notification {
+            position: relative;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            background: #c77d78;
+            color: white;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .navbar-icon:focus-visible {
             outline: 2px solid var(--taupe);
             outline-offset: 3px;
@@ -250,6 +271,25 @@
                     <!-- Menu Customer -->
                     @auth
                         <li class="nav-item navbar-icons ms-lg-3 d-flex align-items-center gap-2">
+
+                            <!-- Notifikasi -->
+                            <a href="{{ route('customer.notifications.index') }}"
+                            class="navbar-icon navbar-notification"
+                            aria-label="Notifikasi"
+                            title="Notifikasi">
+
+                                <i class="bi bi-bell"></i>
+
+                                @php
+                                    $unreadCount = auth()->user()->unreadNotifications()->count();
+                                @endphp
+
+                                @if($unreadCount > 0)
+                                    <span class="notification-count">
+                                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                                    </span>
+                                @endif
+                            </a>
 
                             <!-- Keranjang -->
                             <a href="{{ route('cart.index') }}"
